@@ -37,6 +37,13 @@ public class GridBasicViewIT extends SpringPlaywrightIT {
     }
 
     @Test
+    public void testGetSummary() {
+        GridElement.Summary summary = GridElement.getById(page, "basic-grid").getSummary();
+        assertEquals(100, summary.totalRowCount());
+        assertEquals(List.of("First Name", "Last Name", "Email"), summary.columnCaptions());
+    }
+
+    @Test
     public void testGetById() {
         GridElement grid = GridElement.getById(page, "basic-grid");
         grid.assertVisible();

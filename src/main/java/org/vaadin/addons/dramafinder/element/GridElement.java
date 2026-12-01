@@ -123,6 +123,10 @@ public class GridElement extends VaadinElement
             }
             """.formatted(VISIBLE_COLUMNS_JS);
 
+    // [whether grid `g` is loading, its total row count, CAPTION_CELLS_JS's entries]
+    private static final String SUMMARY_JS = "g => [g.hasAttribute('loading'), g._flatSize, ("
+            + CAPTION_CELLS_JS + ")(g)]";
+
     // Shared by the cell scripts: the light-DOM content assigned to body cell `td` of grid `g`,
     // whether `el` lies fully inside the grid's visible body area and the browser viewport, and a spot of cell content `c`
     // where a click reaches the grid rather than interactive content rendered in the cell (its
@@ -826,6 +830,45 @@ public class GridElement extends VaadinElement
      */
     public List<String> getColumnCaptions() {
         return readCaptionCells().stream().map(CaptionCell::text).toList();
+    }
+
+    /**
+     * Get the total row count and the caption of every visible column together, read in one
+     * script: the same values as {@link #getTotalRowCount()} and {@link #getColumnCaptions()},
+     * for a caller that wants a grid's outline without two round trips to the browser. Waits
+     * for the grid to stop loading (see {@link #waitForGridToStopLoading()}) only when it is
+     * loading at the time of the read, and scrolls a column into view only if its header
+     * content is not rendered.
+     *
+     * @return the grid's total row count and column captions, never {@code null}
+     */
+    @SuppressWarnings("unchecked")
+    public Summary getSummary() {
+        var value = (List<Object>) locator.evaluate(SUMMARY_JS);
+        if (Boolean.TRUE.equals(value.get(0))) {
+            waitForGridToStopLoading();
+            value = (List<Object>) locator.evaluate(SUMMARY_JS);
+        }
+        int totalRowCount = ((Number) value.get(1)).intValue();
+        var captions = new ArrayList<String>();
+        for (var cell : (List<List<Object>>) value.get(2)) {
+            if ("scroll".equals(cell.get(0))) {
+                // A header cell whose content is not rendered: read the captions the slow way
+                return new Summary(totalRowCount, getColumnCaptions());
+            }
+            captions.add((String) cell.get(0));
+        }
+        return new Summary(totalRowCount, List.copyOf(captions));
+    }
+
+    /**
+     * A grid's outline, as read by {@link #getSummary()}.
+     *
+     * @param totalRowCount  the total number of data items, as {@link #getTotalRowCount()}
+     * @param columnCaptions the caption of each visible column in display order, as
+     *                       {@link #getColumnCaptions()}
+     */
+    public record Summary(int totalRowCount, List<String> columnCaptions) {
     }
 
     /** A column's caption and where its cell is: {@code row} and {@code th} are -1 when it has no shown header cell. */

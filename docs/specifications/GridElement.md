@@ -93,6 +93,16 @@ The getters are there when the number itself is needed:
 int pageSize = grid.getRenderedRowCount(); // e.g. to scroll a page at a time
 ```
 
+To read a grid's outline, its total row count and its column captions (see
+[Headers](#headers)), in one script rather than two, use `getSummary()`. It
+waits for the grid to stop loading only when the grid is loading at the time:
+
+```java
+GridElement.Summary summary = grid.getSummary();
+summary.totalRowCount();    // 100
+summary.columnCaptions();   // [First Name, Last Name, Email]
+```
+
 ## Reading cells
 
 Look a cell up by row and column index, or by row and header text. Both

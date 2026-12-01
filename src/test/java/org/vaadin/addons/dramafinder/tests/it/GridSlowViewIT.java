@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.vaadin.addons.dramafinder.element.GridElement;
 import org.vaadin.addons.dramafinder.spring.SpringPlaywrightIT;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -34,6 +35,17 @@ public class GridSlowViewIT extends SpringPlaywrightIT {
         grid.scrollToRow(120);
         grid.assertRowInView(120);
         assertEquals("First121", grid.findRow(120).orElseThrow().getCell(0).getText());
+    }
+
+    @Test
+    public void testSummaryWaitsWhileTheGridIsLoading() {
+        GridElement grid = GridElement.getById(page, "slow-grid");
+        grid.getLocator().evaluate("g => g.scrollToIndex(150)");
+        assertThat(grid.getLocator()).hasAttribute("loading", "");
+        GridElement.Summary summary = grid.getSummary();
+        assertThat(grid.getLocator()).not().hasAttribute("loading", "");
+        assertEquals(200, summary.totalRowCount());
+        assertEquals(grid.getColumnCaptions(), summary.columnCaptions());
     }
 
     @Test

@@ -262,6 +262,20 @@ public class GridSortingViewIT extends SpringPlaywrightIT {
     }
 
     @Test
+    public void testSummaryReadsCaptionsUnderGroupRow() {
+        GridElement grid = GridElement.getById(page, "grouped-grid");
+        GridElement.Summary summary = grid.getSummary();
+        assertEquals(grid.getTotalRowCount(), summary.totalRowCount());
+        assertEquals(List.of("Id", "First Name", "Last Name", "Email", "City"), summary.columnCaptions());
+    }
+
+    @Test
+    public void testSummarySkipsFilterRowAndSelectionColumn() {
+        GridElement grid = GridElement.getById(page, "filter-grid");
+        assertEquals(List.of("", "First Name", "Last Name"), grid.getSummary().columnCaptions());
+    }
+
+    @Test
     public void testFindHeaderCellAfterJoinedCell() {
         GridElement grid = GridElement.getById(page, "grouped-grid");
         // Without a row: the column's caption cell
