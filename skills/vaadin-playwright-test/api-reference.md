@@ -1468,6 +1468,7 @@ PlaywrightElement for `<vaadin-grid>`.
 - `Locator getFooterContentLocator(int columnIndex)` — Get one locator for the content of a column's footer cells in every shown footer row; the footer counterpart of `getHeaderContentLocator(int)`.
 - `List<String> getHeaderCellContents()` — Get the text content of all visible header cells, one per visible column in display order, read from the first header row.
 - `List<String> getColumnCaptions()` — Get the caption of every visible column in display order: the text of the column's own header cell or, when that is blank, of the nearest enclosing column group's cell that has text.
+- `Summary getSummary()` — Get the total row count and the caption of every visible column together, read in one script: the same values as `getTotalRowCount()` and `getColumnCaptions()`, for a caller that wants a grid's outline without two round trips to the browser.
 - `Optional<FooterCellElement> findFooterCell(int columnIndex)` — Find a footer cell by column index.
 - `Optional<FooterCellElement> findFooterCell(int footerRowIndex, int columnIndex)` — Find a footer cell by footer row index and column index.
 - `Optional<FooterCellElement> findFooterCellByText(String text)` — Find a footer cell by its text content.
@@ -1534,6 +1535,11 @@ PlaywrightElement for `<vaadin-grid>`.
 #### GridElement.ColumnInfo
 
 A visible grid column, as `getColumns()` lists it.
+
+
+#### GridElement.Summary
+
+A grid's outline, as read by `getSummary()`.
 
 
 #### GridElement.CellElement
