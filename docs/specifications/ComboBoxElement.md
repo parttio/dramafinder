@@ -70,7 +70,11 @@ sortBy.assertValue("Rating: low to high");
 - After the click, `selectItem` and `filterAndSelectItem` wait until the clicked
   item is the selected one and make sure the overlay is closed, so it cannot
   cover the next action. They fail at once, naming the item, when the selection
-  does not happen, e.g. because a server-side listener rejected the value.
+  does not happen, e.g. because a server-side listener rejected the value: the
+  selection is read once the server has answered the click (with auto-wait
+  off, it is retried until the timeout). When the application replaced the
+  field as it took the value, the field is gone and nothing is checked or
+  closed; check the new field.
   An item rendered with a text other than its label is matched by the text the
   user sees and checked against its label.
 - `setValue(label)` types the label as a filter, waits until the matching item

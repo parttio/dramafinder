@@ -1,10 +1,12 @@
 package org.vaadin.addons.dramafinder.element;
 
 import java.util.List;
+import java.util.Objects;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.PlaywrightException;
+import org.vaadin.addons.dramafinder.AutoWait;
 import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.query.InputFieldQuery;
@@ -160,6 +162,11 @@ public class ComboBoxElement extends VaadinElement
      * item, and make sure the overlay is closed: a click normally closes it, but an overlay
      * left open would cover the next action (issue #342). The selected item is compared by the
      * label of the clicked item, so an item rendered with another text is handled too.
+     * <p>
+     * With auto-wait on, the server's answer to the click has arrived once
+     * {@link #waitAfterAction()} returns, so the selection is read once and a rejected value
+     * fails at once. When the field has left the page by then, because the application replaced
+     * it as it took the value, there is nothing left to check or close.
      */
     private void clickItem(String item) {
         Locator itemLocator = revealItem(item);
@@ -167,14 +174,30 @@ public class ComboBoxElement extends VaadinElement
         String expected = label == null ? item : label.toString();
         itemLocator.click();
         waitAfterAction();
+        if (isGone()) {
+            return;
+        }
+        String what = "Selected item after clicking \"" + item + "\"";
         try {
-            AssertionWaits.assertEventually(getLocator().page(), "Selected item after clicking \""
-                    + item + "\"", this::getSelectedItemLabel, expected);
+            if (AutoWait.isEnabled()) {
+                String actual = getSelectedItemLabel();
+                if (!Objects.equals(actual, expected)) {
+                    throw new AssertionError(what + " mismatch. Expected: <" + expected + ">, actual: <"
+                            + actual + ">");
+                }
+            } else {
+                AssertionWaits.assertEventually(getLocator().page(), what, this::getSelectedItemLabel, expected);
+            }
         } finally {
-            if (isOpened()) {
+            if (!isGone() && isOpened()) {
                 close();
             }
         }
+    }
+
+    /** Whether the field has left the page, e.g. replaced by the application as it took a value. */
+    private boolean isGone() {
+        return getLocator().count() == 0;
     }
 
     /**

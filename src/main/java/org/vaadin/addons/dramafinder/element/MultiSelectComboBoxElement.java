@@ -131,7 +131,8 @@ public class MultiSelectComboBoxElement extends VaadinElement
      * overlay; an item the overlay has not rendered yet is scrolled into view
      * first. After the server round-trip the overlay is closed again if it was
      * closed before the call, so it does not cover the next action; an overlay
-     * the test opened stays open. Use {@link #selectItem(String)} or {@link #deselectItem(String)}
+     * the test opened stays open. A field that has left the page by then,
+     * because the application replaced it as it took the value, is not closed. Use {@link #selectItem(String)} or {@link #deselectItem(String)}
      * to reach a given state whatever the current one.
      *
      * @param item label of the item to toggle
@@ -141,8 +142,8 @@ public class MultiSelectComboBoxElement extends VaadinElement
         open();
         revealItem(item).click();
         waitAfterAction();
-        if (!wasOpened) {
-            close();
+        if (!wasOpened && getLocator().count() > 0) {
+            close(); // unless the application replaced the field as it took the value
         }
     }
 
@@ -210,8 +211,8 @@ public class MultiSelectComboBoxElement extends VaadinElement
         setFilter(filter);
         revealItem(item).click();
         waitAfterAction();
-        if (!wasOpened) {
-            close();
+        if (!wasOpened && getLocator().count() > 0) {
+            close(); // unless the application replaced the field as it took the value
         }
     }
 
