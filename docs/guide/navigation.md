@@ -105,6 +105,21 @@ Optional<String> tab = queryParameter("tab");    // decoded; empty when absent
 `currentPath()` is `null` when the browser has left the application (another
 host, or a path above the context path).
 
+Don't replace these reads with `page.url()`. Playwright's Java client learns of
+a navigation only during its next call to the browser, so a navigation that
+lands after the last call — a server push, a timer, an action run with
+`AutoWait` off — leaves `page.url()` on the old URL, and a loop that only polls
+`page.url()` never sees it change.
+
+A tool that already reads the page in a script of its own can add
+`location.href` to that script and parse it without another round trip:
+
+```java
+String path = RouteNavigation.relativePath(href, getUrl());       // as currentPath()
+boolean onProfile = RouteNavigation.isAt(href, getUrl(), ProfileView.class);
+Optional<String> tab = RouteNavigation.queryParameter(href, "tab");
+```
+
 ## Without the base class
 
 The same helpers are static methods on `RouteNavigation`, for tests that manage

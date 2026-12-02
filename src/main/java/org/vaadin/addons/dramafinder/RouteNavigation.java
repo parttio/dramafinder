@@ -238,7 +238,7 @@ public final class RouteNavigation {
      */
     public static void assertQueryParameter(Page page, String name, String value) {
         try {
-            page.waitForCondition(() -> Objects.equals(value, queryParameter(page.url(), name)));
+            page.waitForCondition(() -> Objects.equals(value, queryParameterOrNull(page.url(), name)));
         } catch (TimeoutError e) {
             throw new AssertionError((value == null
                     ? "Expected no query parameter \"" + name + "\""
@@ -258,7 +258,8 @@ public final class RouteNavigation {
      * navigation ({@code RouterLink}, {@code history.pushState}) that
      * {@link Page#url()} only reports after the next call to the browser. Percent
      * escapes are decoded. Reads once, without waiting; to wait for a path, use
-     * {@link #assertPath(Page, String, String)}.
+     * {@link #assertPath(Page, String, String)}. To parse a URL read in a script
+     * of your own, use {@link #relativePath(String, String)}.
      *
      * @param page    the Playwright page
      * @param baseUrl the application's base URL
@@ -266,7 +267,29 @@ public final class RouteNavigation {
      *         (another host, or a path above the context path)
      */
     public static String currentPath(Page page, String baseUrl) {
-        URI current = URI.create(currentUrl(page));
+        return relativePath(currentUrl(page), baseUrl);
+    }
+
+    /**
+     * Get the path of {@code url} relative to the application root, the way
+     * {@link #currentPath(Page, String)} reads it from the browser: with no
+     * leading or trailing slash, without the query string and with percent
+     * escapes decoded, e.g. {@code "orders/42"}; {@code ""} for the root.
+     * <p>
+     * Reads nothing from the browser: for code that already holds the URL, such
+     * as a script reading {@code location.href} together with other facts of
+     * the page in one {@code evaluate}. {@link Page#url()} is not a substitute
+     * for that read, as it misses a client-side navigation that happened after
+     * the last call to the browser.
+     *
+     * @param url     an absolute URL, e.g. the page's {@code location.href}
+     * @param baseUrl the application's base URL
+     * @return the path, or {@code null} when {@code url} is outside the base URL
+     *         (another host, or a path above the context path)
+     * @throws IllegalArgumentException if either URL is malformed
+     */
+    public static String relativePath(String url, String baseUrl) {
+        URI current = URI.create(url);
         URI base = URI.create(baseUrl);
         if (!Objects.equals(current.getScheme(), base.getScheme())
                 || !Objects.equals(current.getRawAuthority(), base.getRawAuthority())) {
@@ -295,7 +318,23 @@ public final class RouteNavigation {
      *         one of its {@code @RouteAlias} templates
      */
     public static boolean isAt(Page page, String baseUrl, Class<?> view) {
-        return urlPattern(baseUrl, view).matcher(currentUrl(page)).find();
+        return isAt(currentUrl(page), baseUrl, view);
+    }
+
+    /**
+     * Whether {@code url} is a URL of {@code view}: the check
+     * {@link #isAt(Page, String, Class)} makes, on a URL the caller already
+     * holds (see {@link #relativePath(String, String)}). Reads nothing from the
+     * browser.
+     *
+     * @param url     an absolute URL, e.g. the page's {@code location.href}
+     * @param baseUrl the application's base URL
+     * @param view    a class annotated with {@code @Route}
+     * @return {@code true} when the path matches the view's route template or
+     *         one of its {@code @RouteAlias} templates
+     */
+    public static boolean isAt(String url, String baseUrl, Class<?> view) {
+        return urlPattern(baseUrl, view).matcher(url).find();
     }
 
     /**
@@ -309,7 +348,23 @@ public final class RouteNavigation {
      *         the URL has no such parameter
      */
     public static Optional<String> queryParameter(Page page, String name) {
-        return Optional.ofNullable(queryParameter(currentUrl(page), name));
+        return queryParameter(currentUrl(page), name);
+    }
+
+    /**
+     * Get the value of a query parameter of {@code url}, decoded, the way
+     * {@link #queryParameter(Page, String)} reads it from the browser, on a URL
+     * the caller already holds (see {@link #relativePath(String, String)}).
+     * Reads nothing from the browser.
+     *
+     * @param url  an absolute URL, e.g. the page's {@code location.href}
+     * @param name the query parameter name
+     * @return the value ({@code ""} for a parameter without one), or empty when
+     *         the URL has no such parameter
+     * @throws IllegalArgumentException if {@code url} is malformed
+     */
+    public static Optional<String> queryParameter(String url, String name) {
+        return Optional.ofNullable(queryParameterOrNull(url, name));
     }
 
     // ── Internals ──────────────────────────────────────────────────────
@@ -383,7 +438,7 @@ public final class RouteNavigation {
         return regex.toString();
     }
 
-    static String queryParameter(String url, String name) {
+    private static String queryParameterOrNull(String url, String name) {
         String query = URI.create(url).getRawQuery();
         if (query == null) {
             return null;

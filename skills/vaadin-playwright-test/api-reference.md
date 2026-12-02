@@ -151,8 +151,11 @@ Navigates by Vaadin route class and asserts which view the browser is on.
 - `void assertPath(Page page, String baseUrl, String path)` — Assert, retrying until the timeout, that the browser's path is exactly `path`, whatever the query string.
 - `void assertQueryParameter(Page page, String name, String value)` — Assert, retrying until the timeout, that the URL's query string holds `name` with `value` (compared decoded), or no `name` at all when `value` is `null`.
 - `String currentPath(Page page, String baseUrl)` — Get the path the browser is on, relative to the application root, with no leading or trailing slash and without the query string, e.g. `"orders/42"`; `""` for the root.
+- `String relativePath(String url, String baseUrl)` — Get the path of `url` relative to the application root, the way `currentPath(Page, String)` reads it from the browser: with no leading or trailing slash, without the query string and with percent escapes decoded, e.g. `"orders/42"`; `""` for the root.
 - `boolean isAt(Page page, String baseUrl, Class<?> view)` — Whether the browser is on `view` right now: the non-asserting form of `assertAt(Page, String, Class)`, reading the URL the way `currentPath(Page, String)` does.
+- `boolean isAt(String url, String baseUrl, Class<?> view)` — Whether `url` is a URL of `view`: the check `isAt(Page, String, Class)` makes, on a URL the caller already holds (see `relativePath(String, String)`).
 - `Optional<String> queryParameter(Page page, String name)` — Get the value of a query parameter of the URL the browser is on, decoded; reads the URL the way `currentPath(Page, String)` does, once, without waiting.
+- `Optional<String> queryParameter(String url, String name)` — Get the value of a query parameter of `url`, decoded, the way `queryParameter(Page, String)` reads it from the browser, on a URL the caller already holds (see `relativePath(String, String)`).
 
 ### VaadinClient
 
@@ -305,6 +308,14 @@ Query offering only the filters every component supports: id, test id, attribute
 
 - `ComponentQuery(Class<T> type, Locator candidates)` — Create a query over the given candidates; called by find.
 
+### CssQuery
+
+The CSS selector an `ElementQuery` runs, as returned by `ElementQuery.cssSelector()`: what the query finds, written so that a script running in the page can find the same elements without asking Playwright.
+
+**Methods:**
+
+- `String playwrightSelector()` — The selector as a Playwright locator takes it: the CSS behind `css:light=` when the query searches the light DOM only, the plain CSS otherwise.
+
 ### DateTimePickerQuery
 
 Query for `vaadin-date-time-picker`: adds the label filters, and a placeholder filter that reads the date picker's placeholder.
@@ -347,6 +358,7 @@ Base class of the typed queries returned by find.
 - `Q withAttribute(String name, String value)` — Keep components whose attribute `name` is exactly `value`.
 - `Q withClassName(String className)` — Keep components that have `className` among their CSS classes.
 - `Q withTheme(String variant)` — Keep components that have the theme variant `variant`, i.e. whose space-separated `theme` attribute holds it as a whole word.
+- `Optional<CssQuery> cssSelector()` — The CSS selector this query runs, for code that finds the same components in a script of its own (one `evaluate` over the whole page) instead of running the query.
 - `T single()` — The element matched by this query, which must match exactly one component.
 - `T first()` — The first matching element in DOM order, without checking for others.
 - `T get(int index)` — The matching element at `index` in DOM order.

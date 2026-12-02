@@ -1,6 +1,7 @@
 package org.vaadin.addons.dramafinder;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.router.BeforeEvent;
@@ -219,11 +220,32 @@ class RouteNavigationTest {
 
     @Test
     void readsDecodedQueryParameters() {
-        assertEquals("2", RouteNavigation.queryParameter("http://h/p?tab=2&x=1", "tab"));
-        assertEquals("a b", RouteNavigation.queryParameter("http://h/p?note=a+b", "note"));
-        assertEquals("a b", RouteNavigation.queryParameter("http://h/p?note=a%20b#f", "note"));
-        assertEquals("", RouteNavigation.queryParameter("http://h/p?flag", "flag"));
-        assertNull(RouteNavigation.queryParameter("http://h/p", "tab"));
+        assertEquals(Optional.of("2"), RouteNavigation.queryParameter("http://h/p?tab=2&x=1", "tab"));
+        assertEquals(Optional.of("a b"), RouteNavigation.queryParameter("http://h/p?note=a+b", "note"));
+        assertEquals(Optional.of("a b"), RouteNavigation.queryParameter("http://h/p?note=a%20b#f", "note"));
+        assertEquals(Optional.of(""), RouteNavigation.queryParameter("http://h/p?flag", "flag"));
+        assertEquals(Optional.empty(), RouteNavigation.queryParameter("http://h/p", "tab"));
+    }
+
+    @Test
+    void readsThePathOfAUrl() {
+        String base = "http://host/ctx/";
+        assertEquals("orders/42", RouteNavigation.relativePath("http://host/ctx/orders/42/?x=1#top", base));
+        assertEquals("café", RouteNavigation.relativePath("http://host/ctx/caf%C3%A9", base));
+        assertEquals("", RouteNavigation.relativePath("http://host/ctx", base));
+        assertEquals("", RouteNavigation.relativePath("http://host/ctx/?x=1", base));
+        assertEquals("a", RouteNavigation.relativePath("http://host/a", "http://host"));
+        assertNull(RouteNavigation.relativePath("http://host/other/a", base));
+        assertNull(RouteNavigation.relativePath("http://host/ctxa", base));
+        assertNull(RouteNavigation.relativePath("http://other/ctx/a", base));
+        assertNull(RouteNavigation.relativePath("https://host/ctx/a", base));
+    }
+
+    @Test
+    void tellsWhetherAUrlIsAView() {
+        assertTrue(RouteNavigation.isAt("http://host/ctx/item/7", "http://host/ctx/", ItemView.class));
+        assertTrue(RouteNavigation.isAt("http://host/ctx/latest", "http://host/ctx/", NewsView.class));
+        assertFalse(RouteNavigation.isAt("http://host/ctx/item/x", "http://host/ctx/", ItemView.class));
     }
 
     @Test
