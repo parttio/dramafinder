@@ -79,9 +79,14 @@ TextFieldElement inDialog = dialog.find(TextFieldElement.class).withLabel("Name"
 
 ## Setting and reading the value
 
-`setValue` fills the native input, dispatches a `change` event (so Flow's
-value-change listeners run) and waits for the server round-trip.
-`assertValue` retries until the input shows the expected text.
+`setValue` fills the native input and then leaves it, as a user does, and waits
+for the server round-trip. Leaving the field fires the browser's own `change`
+and `blur` events, so the value reaches the server whatever the field's
+`ValueChangeMode` (`ON_CHANGE`, the default, or `ON_BLUR`) and the component runs
+its own validation. The input is no longer focused afterwards; call `focus()`
+when a test needs it focused again. With `LAZY` or `TIMEOUT` the value reaches
+the server only after the field's debounce, so check its effect with a retrying
+assertion. `assertValue` retries until the input shows the expected text.
 
 ```java
 // View

@@ -40,12 +40,13 @@ Neither applies `.first()`.
 | Call | Format | What happens |
 |---|---|---|
 | `setValue(LocalTime)` | `HH:mm` | sets the `value` property directly |
-| `setValue(String)` | `HH:mm` (e.g. `"09:00"`) | fills the input and dispatches a `change` event |
+| `setValue(String)` | `HH:mm` (e.g. `"09:00"`) | types the text and presses Enter, so the picker commits it |
 | `assertValue(LocalTime)` | `HH:mm` | compares the `value` property |
 | `assertValue(String)` | `HH:mm` | compares the text in the input |
 
-`setValue(String)` and `assertValue(String)` are the generic input-field
-helpers; pick the overload matching the format you have.
+`setValue(String)` types like a user, so the picker parses the text itself:
+text it cannot parse leaves the value empty and the field invalid, and `""`
+clears it. Pick the overload matching the format you have.
 
 ```java
 // View
@@ -164,10 +165,11 @@ The `aria-label`, enablement and focus are read on the inner input.
 - **Minutes only.** The `LocalTime` helpers format and parse `HH:mm`
   (`TimePickerElement.LOCAL_TIME`); a picker whose step shows seconds has a value
   they do not read.
-- **`setValue(String)` is not typed key by key.** It fills the input and
-  dispatches `change`. For a picker inside a
+- **`setValue(String)` presses Enter.** Since 2.2.5 (issue #341) it fills the
+  input and presses Enter, which commits the typed time; before, it dispatched a
+  `change` event that did not reach the server. For a picker inside a
   [Date Time Picker](DateTimePickerElement.md), use that element's
-  `setTime(..)`, which types and presses Enter like a user.
+  `setTime(..)`.
 
 ## See also
 

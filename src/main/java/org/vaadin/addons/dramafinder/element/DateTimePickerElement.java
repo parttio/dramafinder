@@ -120,8 +120,8 @@ public class DateTimePickerElement extends VaadinElement implements HasInputFiel
     }
 
     /**
-     * Fill the date half's input with {@code value} and dispatch a
-     * {@code change} event on the host.
+     * Fill the date half's input with {@code value} and leave it, as the
+     * shared {@code setValue} does, so the date picker commits the text.
      * <p>
      * Only the date half is touched, so {@code setValue("")} leaves the time:
      * use {@link #typeText(String, String)} to type into both halves as a user
