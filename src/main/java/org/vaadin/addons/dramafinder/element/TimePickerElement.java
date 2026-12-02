@@ -57,6 +57,21 @@ public class TimePickerElement extends VaadinElement implements HasInputFieldEle
     }
 
     /**
+     * Type {@code value} into the input and press Enter there, as a user does, so the picker
+     * parses and commits the text itself; leaving the field alone does not commit typed text.
+     * Text the picker cannot parse leaves the value empty and the field invalid (bad input); an
+     * empty string clears the value. Waits for the server round-trip afterwards.
+     *
+     * @param value the text to type, e.g. {@code 10:30}; an empty string clears the field
+     */
+    @Override
+    public void setValue(String value) {
+        getInputLocator().fill(value);
+        getInputLocator().press("Enter");
+        waitAfterAction();
+    }
+
+    /**
      * Get the current value as a {@link LocalTime}.
      *
      * @return the parsed time or {@code null} when empty

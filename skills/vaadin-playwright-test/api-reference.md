@@ -1276,7 +1276,7 @@ PlaywrightElement for `<vaadin-date-time-picker>`.
 
 - `void setValue(LocalDateTime date)` — Set the value using a `LocalDateTime`.
 - `LocalDateTime getValueAsLocalDateTime()` — Get the current value as a `LocalDateTime`.
-- `void setValue(String value)` — Fill the date half's input with `value` and dispatch a `change` event on the host.
+- `void setValue(String value)` — Fill the date half's input with `value` and leave it, as the shared `setValue` does, so the date picker commits the text.
 - `void assertValue(String value)` — Assert that the input value equals the provided string.
 - `void assertValue(LocalDateTime value)` — Assert that the value equals the provided date-time.
 - `void setDate(String date)` — Type `date` into the date half, press Enter there and leave the field, as a user does.
@@ -2635,6 +2635,7 @@ PlaywrightElement for `<vaadin-time-picker>`.
 **Methods:**
 
 - `void setValue(LocalTime time)` — Set the value using a `LocalTime` formatted as HH:mm.
+- `void setValue(String value)` — Type `value` into the input and press Enter there, as a user does, so the picker parses and commits the text itself; leaving the field alone does not commit typed text.
 - `LocalTime getValueAsLocalTime()` — Get the current value as a `LocalTime`.
 - `void assertValue(LocalTime value)` — Assert that the value equals the provided time.
 
@@ -3052,7 +3053,7 @@ Mixin for components that expose a textual `value` through an input slot.
 
 - `Locator getInputLocator()` — Locator for the native input element inside the component.
 - `String getValue()` — Get the current string value.
-- `void setValue(String value)` — Set the field value by filling the input and dispatching a change event.
+- `void setValue(String value)` — Set the field value as a user does: fill the input, then leave it.
 - `void clear()` — Clear the input value.
 - `void assertValue(String value)` — Assert that the input value matches the expected string.
 

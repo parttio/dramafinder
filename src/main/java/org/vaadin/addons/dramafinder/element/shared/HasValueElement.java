@@ -20,11 +20,21 @@ public interface HasValueElement extends HasLocatorElement {
     }
 
     /**
-     * Set the field value by filling the input and dispatching a change event.
+     * Set the field value as a user does: fill the input, then leave it. Leaving the field fires
+     * the native {@code change} and {@code blur} events, so the value reaches the server whatever
+     * the field's {@code ValueChangeMode} ({@code ON_CHANGE} or {@code ON_BLUR}) and the
+     * component runs its own validation. Waits for the server round-trip afterwards.
+     * <p>
+     * The input is no longer focused afterwards. With {@code LAZY} or {@code TIMEOUT} the value
+     * reaches the server only after the field's debounce, so check its effect with a retrying
+     * assertion.
      */
     default void setValue(String value) {
+        // Strict on the host: an ambiguous lookup fails before anything is typed. The input
+        // locator ends in first(), so on its own it would quietly pick the first match.
+        getLocator().waitFor();
         getInputLocator().fill(value);
-        getLocator().dispatchEvent("change");
+        getInputLocator().blur();
         waitAfterAction();
     }
 
