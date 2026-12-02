@@ -43,6 +43,16 @@ public class ComboBoxSelectionIT extends SpringPlaywrightIT {
     }
 
     @Test
+    public void aRejectedItemFailsWithoutWaitingForTheTimeout() {
+        ComboBoxElement fruits = ComboBoxElement.getByLabel(page, "Rejecting fruits");
+        long start = System.nanoTime();
+        assertThrows(AssertionError.class, () -> fruits.selectItem("Cherry"));
+        long millis = (System.nanoTime() - start) / 1_000_000;
+        assertTrue(millis < 5000, "took " + millis + " ms, with a default timeout of 15 s");
+        fruits.assertClosed();
+    }
+
+    @Test
     public void selectsAnItemRenderedWithAnotherText() {
         ComboBoxElement fruits = ComboBoxElement.getByLabel(page, "Rendered fruits");
         fruits.selectItem("Banana (fruit)");

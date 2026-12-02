@@ -69,7 +69,9 @@ fruits.assertSelectedItems("Cherry");
   click does.
 - These calls leave the overlay as they found it: closed if it was closed,
   so it does not cover the next action, and open if the test opened it
-  (`open()` first, to assert on the overlay between picks).
+  (`open()` first, to assert on the overlay between picks). A field the
+  application replaced as it took the value is gone by then, so there is
+  nothing to close.
 - Items match on their whole label: `"Item 1"` does not pick `"Item 10"`.
 - `assertSelectedItems(..)` passes when the selection holds exactly these
   labels, in any order. `assertSelectedCount(n)` checks only the number.
