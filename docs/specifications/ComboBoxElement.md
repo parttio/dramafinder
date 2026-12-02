@@ -67,6 +67,12 @@ sortBy.assertValue("Rating: low to high");
   label fail with a strict-mode error. The drop-down renders only the items
   around its scroll position, so when the item is not rendered yet the overlay
   is first scrolled to it, loading pages from a lazy data provider as needed.
+- After the click, `selectItem` and `filterAndSelectItem` wait until the clicked
+  item is the selected one and make sure the overlay is closed, so it cannot
+  cover the next action. They fail at once, naming the item, when the selection
+  does not happen, e.g. because a server-side listener rejected the value.
+  An item rendered with a text other than its label is matched by the text the
+  user sees and checked against its label.
 - `setValue(label)` types the label as a filter, waits until the matching item
   is shown and closes the overlay. It fails when no item has that label.
 - `assertValue(expected)` reads the text in the input; `assertValue("")` (or
@@ -380,6 +386,11 @@ find(page, ComboBoxElement.class).withLabel("ComboBox with theme").single().asse
 - **Item labels match exactly.** `selectItem`, `setValue` and
   `filterAndSelectItem` need the item's whole label, case-sensitively; a partial
   label no longer selects anything.
+- **Selecting checks the selection** (issue #342). Since 2.2.5,
+  `selectItem` and `filterAndSelectItem` throw an `AssertionError` when the
+  clicked item does not end up selected, and always leave the overlay closed.
+  A test that selects an item the server then rejects should assert that
+  failure, or check the outcome with `setValue`/`assertValue` instead.
 - **`assertItemCount` counts rendered items.** For the full list of a lazy combo
   box, use `getItemLabels()`.
 - **`open()` and `close()` set the `opened` property.** Use

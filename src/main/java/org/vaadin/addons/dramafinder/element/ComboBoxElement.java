@@ -127,27 +127,54 @@ public class ComboBoxElement extends VaadinElement
      * Select an item by its visible label.
      * Opens the overlay, clicks the matching item; an item the overlay has not
      * rendered yet is scrolled into view first, loading its page from a lazy data
-     * provider if needed.
+     * provider if needed. Then waits until the clicked item is the selected one and
+     * makes sure the overlay is closed, so it cannot cover the next action.
      *
      * @param item label of the item to select
+     * @throws AssertionError if the item is not selected after the click, e.g. because
+     *                        the server rejected the value; the overlay is closed anyway
      */
     public void selectItem(String item) {
         open();
-        revealItem(item).click();
-        waitAfterAction();
+        clickItem(item);
     }
 
     /**
      * Type filter text into the input, then click the matching item, scrolling
      * the overlay to it when the filter leaves more items than it renders.
+     * Like {@link #selectItem(String)}, waits until the item is selected and
+     * makes sure the overlay is closed.
      *
      * @param filter text to type for filtering
      * @param item   label of the item to select
+     * @throws AssertionError if the item is not selected after the click; the
+     *                        overlay is closed anyway
      */
     public void filterAndSelectItem(String filter, String item) {
         setFilter(filter);
-        revealItem(item).click();
+        clickItem(item);
+    }
+
+    /**
+     * Click the open overlay's item shown as {@code item}, check that it became the selected
+     * item, and make sure the overlay is closed: a click normally closes it, but an overlay
+     * left open would cover the next action (issue #342). The selected item is compared by the
+     * label of the clicked item, so an item rendered with another text is handled too.
+     */
+    private void clickItem(String item) {
+        Locator itemLocator = revealItem(item);
+        Object label = itemLocator.evaluate("el => el.label");
+        String expected = label == null ? item : label.toString();
+        itemLocator.click();
         waitAfterAction();
+        try {
+            AssertionWaits.assertEventually(getLocator().page(), "Selected item after clicking \""
+                    + item + "\"", this::getSelectedItemLabel, expected);
+        } finally {
+            if (isOpened()) {
+                close();
+            }
+        }
     }
 
     /**
