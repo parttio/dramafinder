@@ -269,6 +269,28 @@ find(page, ButtonElement.class).includingShadowDom().withText("In template").sin
 Call `includingShadowDom()` right after `find`, or after the plain CSS filters
 above.
 
+### The selector behind a query
+
+A tool that reads many components in one script of its own (a single
+`evaluate` over the whole page) can ask a query for the CSS it runs instead of
+copying DramaFinder's selector rules:
+
+```java
+CssQuery css = find(page, ButtonElement.class).withClassName("primary").cssSelector().orElseThrow();
+css.css();                // vaadin-button[class~="primary"]
+css.lightDom();           // true: document.querySelectorAll(css) finds what the query finds
+css.playwrightSelector(); // css:light=vaadin-button[class~="primary"]
+```
+
+The selector starts from the element class's `@PlaywrightElement` value, which
+is not always a bare tag (`vaadin-dialog[opened]`), and adds the plain CSS
+filters: `withId`, `withAttribute`, `withClassName`, `withTheme` and a
+placeholder the component reflects on its host. It is relative to the query's
+scope. `cssSelector()` is empty as soon as a filter that CSS cannot express is
+applied — a label, text or accessible-name filter, `withTestId` (Playwright's
+test id attribute is configurable) or a custom `refine` — so the selector never
+matches more than the query does.
+
 ### Components without an element class
 
 For an add-on, a custom component, a layout or a plain HTML element, query by

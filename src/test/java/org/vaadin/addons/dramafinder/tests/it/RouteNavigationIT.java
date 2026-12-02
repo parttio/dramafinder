@@ -165,10 +165,17 @@ public class RouteNavigationIT extends SpringPlaywrightIT {
     }
 
     @Test
-    public void readsAPushStateNavigationAtOnce() {
+    public void readsAPushStateNavigationAtOnce() throws InterruptedException {
         navigate(GreetingView.class);
-        // no browser call in between: page.url() may not have seen it yet
-        page.evaluate("url => history.pushState({}, '', url)", getUrl() + "top-level/?q=caf%C3%A9");
+        // The navigation lands after the last browser call returned, as a Push- or timer-driven
+        // one does. Playwright's Java client handles browser events only inside a call, so
+        // page.url() stays on the old URL; a pushState inside the evaluate itself would already
+        // be reported by the time the call returns, and prove nothing.
+        page.evaluate("url => setTimeout(() => history.pushState({}, '', url))",
+                getUrl() + "top-level/?q=caf%C3%A9");
+        // Deliberately not a Playwright wait: any browser call would let page.url() catch up,
+        // and that is what this test must exclude.
+        Thread.sleep(500);
         assertEquals("top-level", currentPath());
         assertTrue(isAt(TopLevelView.class));
         assertEquals(Optional.of("café"), queryParameter("q"));

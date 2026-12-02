@@ -34,6 +34,8 @@ import org.vaadin.addons.dramafinder.element.TabElement;
 import org.vaadin.addons.dramafinder.element.TextFieldElement;
 import org.vaadin.addons.dramafinder.element.TimePickerElement;
 import org.vaadin.addons.dramafinder.element.TooltipElement;
+import org.vaadin.addons.dramafinder.element.query.CssQuery;
+import org.vaadin.addons.dramafinder.element.query.ElementQuery;
 import org.vaadin.addons.dramafinder.element.query.InputFieldQuery;
 import org.vaadin.addons.dramafinder.spring.SpringPlaywrightIT;
 
@@ -127,6 +129,25 @@ public class ElementQueryIT extends SpringPlaywrightIT {
         assertEquals(1, find(page, ButtonElement.class).withClassName("primary-action").withText("Save").count());
         assertEquals(1, find(page, ButtonElement.class).withAttribute("theme", "primary").withText("Save").count());
         assertEquals(1, find(page, ButtonElement.class).withAttribute("data-testid").count());
+    }
+
+    @Test
+    public void cssSelector_findsWhatTheQueryFindsInAScript() {
+        // a script of the caller's own, as one evaluate over the whole page (issue #349)
+        String count = "css => document.querySelectorAll(css).length";
+        for (ElementQuery<?, ?> query : List.<ElementQuery<?, ?>>of(find(page, ButtonElement.class),
+                find(page, TextFieldElement.class),
+                find(page, ButtonElement.class).withClassName("primary-action"),
+                find(page, TextFieldElement.class).withId("name-field"),
+                find(page, TextFieldElement.class).withPlaceholder("Type to search"))) {
+            CssQuery css = query.cssSelector().orElseThrow();
+            assertTrue(css.lightDom());
+            assertTrue(query.count() > 0, css.css());
+            assertEquals(query.count(), ((Number) page.evaluate(count, css.css())).intValue(), css.css());
+        }
+        // the Playwright form runs the same query
+        CssQuery fields = find(page, TextFieldElement.class).cssSelector().orElseThrow();
+        assertEquals(find(page, TextFieldElement.class).count(), page.locator(fields.playwrightSelector()).count());
     }
 
     @Test

@@ -2,6 +2,7 @@ package org.vaadin.addons.dramafinder.element.query;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
@@ -197,6 +198,38 @@ public abstract class ElementQuery<T extends VaadinElement, Q extends ElementQue
     }
 
     // ── Terminals ──────────────────────────────────────────────────────
+
+    /**
+     * The CSS selector this query runs, for code that finds the same components
+     * in a script of its own (one {@code evaluate} over the whole page) instead
+     * of running the query.
+     * <p>
+     * Present while the query is a single CSS selector: started by
+     * {@code find}, with only filters that compile into CSS — {@code withId},
+     * {@code withAttribute}, {@code withClassName}, {@code withTheme}, a
+     * placeholder the component reflects on its host — and optionally
+     * {@link #includingShadowDom()}. The selector starts from the element
+     * class's {@link org.vaadin.addons.dramafinder.element.PlaywrightElement}
+     * value, which is not always a bare tag ({@code vaadin-dialog[opened]}).
+     * <p>
+     * Empty once a filter that CSS cannot express has been applied: label, text
+     * and accessible-name filters, {@code withTestId} (Playwright's test id
+     * attribute is configurable and cannot be read back), and any
+     * {@link #refine} — so the selector never matches more than the query.
+     * Reads nothing from the browser.
+     *
+     * @return the selector, relative to the query's scope; empty when the
+     *         query is not a single CSS selector
+     */
+    public Optional<CssQuery> cssSelector() {
+        if (cssSelector == null) {
+            return Optional.empty();
+        }
+        String selector = cssSelector.selector();
+        boolean lightDom = selector.startsWith(ElementQueries.LIGHT_DOM);
+        return Optional.of(new CssQuery(
+                lightDom ? selector.substring(ElementQueries.LIGHT_DOM.length()) : selector, lightDom));
+    }
 
     /**
      * The element matched by this query, which must match exactly one component.
