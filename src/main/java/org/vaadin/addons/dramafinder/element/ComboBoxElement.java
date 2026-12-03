@@ -1,6 +1,7 @@
 package org.vaadin.addons.dramafinder.element;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import com.microsoft.playwright.Locator;
@@ -43,6 +44,19 @@ public class ComboBoxElement extends VaadinElement
 
     public static final String FIELD_TAG_NAME = "vaadin-combo-box";
     public static final String FIELD_ITEM_TAG_NAME = "vaadin-combo-box-item";
+
+    /** Reads the label of {@code el}'s selected item, as {@link #getSelectedItemLabel()} returns it. */
+    private static final String SELECTED_ITEM_LABEL_JS = """
+            (() => { const i = el.selectedItem;
+                     if (i === undefined || i === null) return null;
+                     return typeof i === 'string' ? i : String(i[el.itemLabelPath || 'label'] ?? ''); })()""";
+
+    /**
+     * Reads the field's state after a pick in one call: {@code null} when it has left the page,
+     * otherwise its selected item label and whether it is open.
+     */
+    private static final String POST_CLICK_STATE_JS = "els => { if (els.length === 0) return null; const el = els[0];"
+            + " return { label: " + SELECTED_ITEM_LABEL_JS + ", opened: !!el.opened }; }";
 
     /**
      * Create a new {@code ComboBoxElement}.
@@ -164,9 +178,10 @@ public class ComboBoxElement extends VaadinElement
      * label of the clicked item, so an item rendered with another text is handled too.
      * <p>
      * With auto-wait on, the server's answer to the click has arrived once
-     * {@link #waitAfterAction()} returns, so the selection is read once and a rejected value
-     * fails at once. When the field has left the page by then, because the application replaced
-     * it as it took the value, there is nothing left to check or close.
+     * {@link #waitAfterAction()} returns, so the field's state is read once, in one browser
+     * call (issue #355): whether it is still on the page, its selected item and whether it is
+     * open. A rejected value fails at once. When the field has left the page by then, because
+     * the application replaced it as it took the value, there is nothing left to check or close.
      */
     private void clickItem(String item) {
         Locator itemLocator = revealItem(item);
@@ -174,20 +189,26 @@ public class ComboBoxElement extends VaadinElement
         String expected = label == null ? item : label.toString();
         itemLocator.click();
         waitAfterAction();
+        String what = "Selected item after clicking \"" + item + "\"";
+        if (AutoWait.isEnabled()) {
+            if (!(getLocator().evaluateAll(POST_CLICK_STATE_JS) instanceof Map<?, ?> state)) {
+                return; // the field has left the page
+            }
+            Object actual = state.get("label");
+            if (Boolean.TRUE.equals(state.get("opened"))) {
+                close();
+            }
+            if (!Objects.equals(actual, expected)) {
+                throw new AssertionError(what + " mismatch. Expected: <" + expected + ">, actual: <"
+                        + actual + ">");
+            }
+            return;
+        }
         if (isGone()) {
             return;
         }
-        String what = "Selected item after clicking \"" + item + "\"";
         try {
-            if (AutoWait.isEnabled()) {
-                String actual = getSelectedItemLabel();
-                if (!Objects.equals(actual, expected)) {
-                    throw new AssertionError(what + " mismatch. Expected: <" + expected + ">, actual: <"
-                            + actual + ">");
-                }
-            } else {
-                AssertionWaits.assertEventually(getLocator().page(), what, this::getSelectedItemLabel, expected);
-            }
+            AssertionWaits.assertEventually(getLocator().page(), what, this::getSelectedItemLabel, expected);
         } finally {
             if (!isGone() && isOpened()) {
                 close();
@@ -455,10 +476,7 @@ public class ComboBoxElement extends VaadinElement
      *         when no item is selected
      */
     public String getSelectedItemLabel() {
-        Object label = getLocator().evaluate("""
-                el => { const i = el.selectedItem;
-                        if (i === undefined || i === null) return null;
-                        return typeof i === 'string' ? i : String(i[el.itemLabelPath || 'label'] ?? ''); }""");
+        Object label = getLocator().evaluate("el => " + SELECTED_ITEM_LABEL_JS);
         return label == null ? null : label.toString();
     }
 
