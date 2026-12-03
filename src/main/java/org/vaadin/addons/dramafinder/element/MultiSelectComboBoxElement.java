@@ -138,13 +138,28 @@ public class MultiSelectComboBoxElement extends VaadinElement
      * @param item label of the item to toggle
      */
     public void toggleItem(String item) {
-        boolean wasOpened = isOpened();
-        open();
+        boolean wasOpened = openReturningWasOpened();
         revealItem(item).click();
         waitAfterAction();
-        if (!wasOpened && getLocator().count() > 0) {
-            close(); // unless the application replaced the field as it took the value
+        if (!wasOpened) {
+            closeIfPresent();
         }
+    }
+
+    /** Open the overlay and tell whether it was open already, in one browser call (issue #355). */
+    private boolean openReturningWasOpened() {
+        Object wasOpened = getLocator().evaluate("el => { const was = !!el.opened; el.opened = true; return was; }");
+        waitAfterAction();
+        return Boolean.TRUE.equals(wasOpened);
+    }
+
+    /**
+     * Close the overlay unless the field has left the page, e.g. because the application
+     * replaced it as it took the value; one browser call instead of a count and a close.
+     */
+    private void closeIfPresent() {
+        getLocator().evaluateAll("els => els.forEach(el => el.opened = false)");
+        waitAfterAction();
     }
 
     /**
@@ -211,8 +226,8 @@ public class MultiSelectComboBoxElement extends VaadinElement
         setFilter(filter);
         revealItem(item).click();
         waitAfterAction();
-        if (!wasOpened && getLocator().count() > 0) {
-            close(); // unless the application replaced the field as it took the value
+        if (!wasOpened) {
+            closeIfPresent();
         }
     }
 
