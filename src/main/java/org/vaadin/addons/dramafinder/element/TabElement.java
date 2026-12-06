@@ -37,6 +37,17 @@ public class TabElement extends VaadinElement implements HasEnabledElement, Find
         super(locator);
     }
 
+    /**
+     * Get the component's own text, the text {@code withText(..)} finds it
+     * by: a slotted tooltip is left out. See {@link VaadinElement#getOwnText()}.
+     *
+     * @return the own text, or an empty string when the component has none
+     */
+    @Override
+    public String getText() {
+        return getOwnText();
+    }
+
     /** Whether the tab is currently selected. */
     public boolean isSelected() {
         return getLocator().getAttribute("selected") != null;

@@ -47,13 +47,24 @@ String text = card.getText(); // text of the card and its children, tooltips lef
 ```
 
 `getText()` reads the component's light-DOM text, the way `textContent` does —
-slotted children (a card's title, a button's prefix) and child components
-included — but leaves out the text of every `vaadin-tooltip` inside it. A
-tooltip set with `setTooltipText(..)` is a child element of the component it
-describes, yet it is not part of that component's text, so a button created as
-`new Button("Save")` with a tooltip reads `"Save"`: the same text
-`find(page, ButtonElement.class).withText("Save")` found it by. Read the tooltip
-itself with `getTooltipText()`.
+slotted children (a card's title) and child components included — but leaves
+out the text of every `vaadin-tooltip` inside it. A tooltip set with
+`setTooltipText(..)` is a child element of the component it describes, yet it
+is not part of that component's text. Read the tooltip itself with
+`getTooltipText()`.
+
+Elements found by their text — those whose query has `withText(..)`: buttons,
+tabs, badges, menu items, breadcrumb items, notifications and `GenericElement` —
+read their **own text** instead: the light-DOM text without any child assigned
+to a named slot (a prefix or suffix, an icon, a tooltip). That is the text
+`withText(..)` matches, so the two always agree:
+
+```java
+// Button save = new Button("Save"); save.setPrefixComponent(new Span("1."));
+ButtonElement save = find(page, ButtonElement.class).withText("Save").single();
+save.getText();                                          // "Save", not "1.Save"
+find(page, ButtonElement.class).withText(save.getText()); // finds it again
+```
 
 The text is returned as the DOM holds it: whitespace is not normalized, and
 text a component renders in its shadow DOM is not part of it.
@@ -63,10 +74,9 @@ This differs from browserless (server-side) tests, where a component's
 There, `new Div(new Span("Hello"))` reads `""`, because the text belongs to the
 child span; in the browser, `getText()` reads what was rendered, children
 included, and that div reads `"Hello"`. A button with a tooltip reads `"Save"`
-in both. Some elements
-read a narrower text and say so in their own Javadoc, e.g.
-`BadgeElement.getText()` (own text only) and `GridElement.CellElement.getText()`
-(the cell's rendered `innerText`).
+in both. Other elements that read a different text say so in their own
+Javadoc, e.g. `GridElement.CellElement.getText()` (the cell's rendered
+`innerText`).
 
 `click()` clicks the centre of the component host. Many elements offer a more
 precise action (`selectTab`, `check`, `RowElement.click()`); prefer those.

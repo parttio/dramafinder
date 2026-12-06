@@ -900,6 +900,7 @@ PlaywrightElement for `<vaadin-breadcrumbs-item>`, a single entry of a `Breadcru
 
 **Methods:**
 
+- `String getText()` — Get the component's own text, the text `withText(..)` finds it by: a prefix component is left out.
 - `void assertText(String text)` — Assert that the item shows the expected text.
 - `String getPath()` — Get the path the item links to.
 - `void assertPath(String path)` — Assert the path the item links to.
@@ -946,6 +947,7 @@ PlaywrightElement for `<vaadin-button>`.
 
 **Methods:**
 
+- `String getText()` — Get the component's own text, the text `withText(..)` finds it by: a prefix or suffix component and a tooltip are left out.
 - `String getAccessibleName()` — Get the button's accessible name: its `aria-label` or `aria-labelledby` text when either attribute is set, otherwise its own text, without slotted children such as an icon or a tooltip — what `withAccessibleName` matches.
 
 ### CardElement  `<vaadin-card>`
@@ -1435,6 +1437,10 @@ Element for a component of any tag that has no element class of its own: an add-
 
 - `GenericElement(Locator locator)` — Create a new `GenericElement`.
 
+**Methods:**
+
+- `String getText()` — Get the component's own text, the text `withText(..)` finds it by: children assigned to a named slot are left out.
+
 ### GridElement  `<vaadin-grid>`
 
 PlaywrightElement for `<vaadin-grid>`.
@@ -1876,6 +1882,7 @@ PlaywrightElement for a menu bar item: a top-level `<vaadin-menu-bar-button>` or
 
 **Methods:**
 
+- `String getText()` — Get the component's own text, the text `withText(..)` finds it by: a slotted tooltip is left out.
 - `void assertExpanded()` — Assert that the menu item is expanded (shows submenu).
 - `void assertCollapsed()` — Assert that the menu item is collapsed.
 - `void click()` — Click the item, then wait for the server round-trip it triggers; a top-level item collapsed into the overflow menu fails at once instead.
@@ -2042,6 +2049,7 @@ PlaywrightElement for notification cards `<vaadin-notification-card>`.
 
 **Methods:**
 
+- `String getText()` — Get the component's own text, the text `withText(..)` finds it by: children assigned to a named slot are left out.
 - `boolean isOpen()` — Whether the notification is open (visible).
 - `void assertOpen()` — Assert that the notification is open.
 - `void assertClosed()` — Assert that the notification is closed.
@@ -2463,6 +2471,7 @@ PlaywrightElement for tabs `<vaadin-tab>`.
 
 **Methods:**
 
+- `String getText()` — Get the component's own text, the text `withText(..)` finds it by: a slotted tooltip is left out.
 - `boolean isSelected()` — Whether the tab is currently selected.
 - `void select()` — Select the tab by clicking it.
 - `String getLabel()` — Get the tab label: the tab's own text, with whitespace collapsed and trimmed.

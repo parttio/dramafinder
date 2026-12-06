@@ -80,6 +80,17 @@ public class MenuItemElement extends VaadinElement implements HasThemeElement, H
         this(locator, null, false);
     }
 
+    /**
+     * Get the component's own text, the text {@code withText(..)} finds it
+     * by: a slotted tooltip is left out. See {@link VaadinElement#getOwnText()}.
+     *
+     * @return the own text, or an empty string when the component has none
+     */
+    @Override
+    public String getText() {
+        return getOwnText();
+    }
+
     /** Create a top-level item of the given menu bar. */
     MenuItemElement(Locator locator, Locator menuBar, boolean unfoldOverflow) {
         super(locator);

@@ -21,6 +21,7 @@ import org.vaadin.addons.dramafinder.element.DatePickerElement;
 import org.vaadin.addons.dramafinder.element.DateTimePickerElement;
 import org.vaadin.addons.dramafinder.element.DialogElement;
 import org.vaadin.addons.dramafinder.element.EmailFieldElement;
+import org.vaadin.addons.dramafinder.element.GenericElement;
 import org.vaadin.addons.dramafinder.element.IntegerFieldElement;
 import org.vaadin.addons.dramafinder.element.ListBoxElement;
 import org.vaadin.addons.dramafinder.element.MenuBarElement;
@@ -217,6 +218,18 @@ public class ElementQueryIT extends SpringPlaywrightIT {
     public void getText_matchesTheTextItWasFoundBy() {
         // the tooltip slotted into the button is not part of getText() either
         assertEquals("Save", find(page, ButtonElement.class).withText("Save").single().getText());
+    }
+
+    @Test
+    public void getText_leavesOutANamedSlotChild_likeWithText() {
+        // new Button("Publish") with the prefix new Span("1.")
+        ButtonElement publish = find(page, ButtonElement.class).withText("Publish").single();
+        assertEquals("Publish", publish.getText());
+        assertEquals(1, find(page, ButtonElement.class).withText(publish.getText()).count());
+        assertEquals(0, find(page, ButtonElement.class).withTextContaining("1.").count());
+        // a query by tag reads the same own text
+        GenericElement byTag = find(page, "vaadin-button").withText("Publish").single();
+        assertEquals("Publish", byTag.getText());
     }
 
     @Test

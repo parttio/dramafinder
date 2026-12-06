@@ -31,4 +31,15 @@ public class GenericElement extends VaadinElement
     public GenericElement(Locator locator) {
         super(locator);
     }
+
+    /**
+     * Get the component's own text, the text {@code withText(..)} finds it
+     * by: children assigned to a named slot are left out. See {@link VaadinElement#getOwnText()}.
+     *
+     * @return the own text, or an empty string when the component has none
+     */
+    @Override
+    public String getText() {
+        return getOwnText();
+    }
 }
