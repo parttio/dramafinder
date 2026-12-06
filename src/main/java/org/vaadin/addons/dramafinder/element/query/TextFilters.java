@@ -5,9 +5,16 @@ package org.vaadin.addons.dramafinder.element.query;
  * {@code vaadin-button} or {@code vaadin-tab}.
  * <p>
  * The text is the component's own text: its light-DOM content without the
- * children assigned to a named slot, the way {@code BadgeElement.getText()}
- * reads it. A prefix icon, a tooltip or a badge's shadow-rendered number is
- * therefore not part of it.
+ * children assigned to a named slot. A prefix or suffix component, a tooltip
+ * or a badge's shadow-rendered number is therefore not part of it. The
+ * elements bound to these filters read the same text with {@code getText()},
+ * so a component found by {@code withText(text)} reports {@code text} again,
+ * and the text it reports finds it.
+ * <p>
+ * One case stays out of reach of an exact match: when a named-slot child holds
+ * text and the own text is split over several chunks (text nodes or child
+ * elements), {@code withText} compares each chunk on its own; use
+ * {@code withTextContaining} there.
  *
  * @param <Q> the query type returned by each filter
  */

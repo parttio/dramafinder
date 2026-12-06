@@ -199,6 +199,11 @@ find(page, ButtonElement.class).withLabel("Save"); // compile error: buttons hav
 | `withAccessibleName`, `withAccessibleNameContaining` | every element |
 | `withId`, `withTestId`, `withClassName`, `withAttribute`, `withTheme` | every element |
 
+`withText` matches the component's own text, without the children in a named
+slot (a prefix or suffix, an icon, a tooltip). `getText()` on the element it
+returns reads that same text, so a button `"Save"` with a text prefix `"1."` is
+found by `withText("Save")` and reports `"Save"`.
+
 Every element reads back the name `withAccessibleName` matches with
 `getAccessibleName()`, and asserts it with `assertAccessibleName(..)` (see
 [VaadinElement](../specifications/VaadinElement.md#accessible-name)).
@@ -314,7 +319,8 @@ GenericElement billing = find(page, VaadinElement.ANY_TAG).withTestId("billing")
 Tag names are case-insensitive and may contain `.`, `_` and `-`, as in
 `getLightDomChildren(..)`.
 
-A `GenericElement` has the `VaadinElement` API (`getText`, `getTagName`,
+A `GenericElement` has the `VaadinElement` API (`getText`, which reads the own
+text `withText` matches, `getTagName`,
 `getProperty`, `click`, visibility) plus CSS class, inline and computed style
 (`getInlineStyle`, `getComputedStyle`), theme helpers, `focus()` / `blur()`
 on the host, and `isEnabled()` / `assertEnabled()` / `assertDisabled()` read

@@ -90,6 +90,8 @@ public class ElementQueryView extends Main {
         Button close = new Button(VaadinIcon.CLOSE.create());
         close.setAriaLabel("Close");
         Button retry = new Button("Retry (2)?");
+        Button publish = new Button("Publish");
+        publish.setPrefixComponent(new Span("1."));
 
         Dialog dialog = new Dialog();
         dialog.setHeaderTitle("Delete account?");
@@ -132,7 +134,7 @@ public class ElementQueryView extends Main {
         phone.setLabel("Phone");
         DateTimePicker appointment = new DateTimePicker("Appointment");
 
-        add(form, placeholders, new Div(save, saveDraft, close, retry, openDialog, pageDelete, openConfirm), tabs,
+        add(form, placeholders, new Div(save, saveDraft, close, retry, publish, openDialog, pageDelete, openConfirm), tabs,
                 badges, menuBar, breadcrumbs, nav, sizes, new Div(phone, appointment));
     }
 

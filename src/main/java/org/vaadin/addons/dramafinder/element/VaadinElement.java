@@ -76,13 +76,16 @@ public abstract class VaadinElement implements HasLocatorElement {
      * Get the text of the component, as the browser renders it into the DOM.
      * <p>
      * This is the {@code textContent} of the component's light DOM — every
-     * descendant text node, slotted ones included (a prefix, a card's title) —
-     * except the text of a {@code vaadin-tooltip} at any depth: a tooltip
-     * set with {@code setTooltipText(..)} is a child of the component it
-     * describes, but it is not part of that component's text. So a button
-     * {@code new Button("Save")} with a tooltip reads {@code "Save"}, the text
-     * {@code withText("Save")} finds it by. Read the tooltip with
+     * descendant text node, slotted ones included (a card's title) — except
+     * the text of a {@code vaadin-tooltip} at any depth: a tooltip set with
+     * {@code setTooltipText(..)} is a child of the component it describes, but
+     * it is not part of that component's text. Read the tooltip with
      * {@code HasTooltipElement.getTooltipText()}.
+     * <p>
+     * Elements found by their text — those whose query has
+     * {@code withText(..)}, such as buttons, tabs, badges and
+     * {@code GenericElement} — override this to read their own text instead
+     * (see {@link #getOwnText()}), the text {@code withText(..)} matches.
      * <p>
      * The text is returned as is: whitespace is not normalized, and text the
      * component renders in its shadow DOM is not included. Unlike a
@@ -96,6 +99,30 @@ public abstract class VaadinElement implements HasLocatorElement {
     public String getText() {
         return (String) locator.evaluate(TEXT_WITHOUT_TOOLTIPS_JS);
     }
+
+    /**
+     * Get the component's own text: the {@code textContent} of its light-DOM
+     * child nodes, leaving out every child assigned to a named slot (a prefix
+     * or suffix, an icon, a tooltip, nested items). This is the text the
+     * {@code withText(..)} and {@code withTextContaining(..)} query filters
+     * match, before they normalize whitespace. Text rendered in the shadow
+     * DOM is not part of it.
+     * <p>
+     * So {@code new Button("Save")} with a prefix {@code new Span("1.")} and a
+     * tooltip has the own text {@code "Save"}.
+     *
+     * @return the own text, or an empty string when the component has none
+     */
+    protected String getOwnText() {
+        return (String) locator.evaluate(OWN_TEXT_JS);
+    }
+
+    /** {@code textContent} of the element's child nodes that are not assigned to a named slot. */
+    private static final String OWN_TEXT_JS = """
+            el => Array.from(el.childNodes)
+                .filter(node => !(node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('slot')))
+                .map(node => node.textContent)
+                .join('')""";
 
     /** {@code textContent} of the element, leaving out every {@code vaadin-tooltip} subtree. */
     private static final String TEXT_WITHOUT_TOOLTIPS_JS = """

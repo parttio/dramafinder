@@ -75,7 +75,7 @@ final class QueryText {
      * whitespace-normalized and case-sensitive.
      * <p>
      * The own text is the candidate's light-DOM text without its named-slot
-     * children, the way {@code BadgeElement.getText()} reads it: XPath does not
+     * children, the way {@code VaadinElement.getOwnText()} reads it: XPath does not
      * enter shadow roots, so a shadow-rendered badge number is never part of
      * it, and children carrying a {@code slot} attribute (a prefix icon, a
      * tooltip, nested items) are left out. Several own text chunks are

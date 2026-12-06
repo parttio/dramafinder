@@ -55,17 +55,6 @@ public class BadgeElement extends VaadinElement implements HasThemeElement, HasS
     public static final String FIELD_TAG_NAME = "vaadin-badge";
 
     /**
-     * Concatenate the text of the child nodes that are not assigned to a named
-     * slot, i.e. the badge's own content. Text nodes have no {@code slot}
-     * attribute, so only slotted elements — the icon — are skipped.
-     */
-    private static final String OWN_TEXT_JS = """
-            el => Array.from(el.childNodes)
-                .filter(node => !(node.nodeType === Node.ELEMENT_NODE && node.hasAttribute('slot')))
-                .map(node => node.textContent)
-                .join('')""";
-
-    /**
      * Create a new {@code BadgeElement}.
      *
      * @param locator the locator for the {@code <vaadin-badge>} element
@@ -158,7 +147,7 @@ public class BadgeElement extends VaadinElement implements HasThemeElement, HasS
      */
     @Override
     public String getText() {
-        return (String) getLocator().evaluate(OWN_TEXT_JS);
+        return getOwnText();
     }
 
     /**

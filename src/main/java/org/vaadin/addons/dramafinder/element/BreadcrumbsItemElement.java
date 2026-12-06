@@ -43,6 +43,17 @@ public class BreadcrumbsItemElement extends VaadinElement
         super(locator);
     }
 
+    /**
+     * Get the component's own text, the text {@code withText(..)} finds it
+     * by: a prefix component is left out. See {@link VaadinElement#getOwnText()}.
+     *
+     * @return the own text, or an empty string when the component has none
+     */
+    @Override
+    public String getText() {
+        return getOwnText();
+    }
+
     // --- Content ---
 
     /**

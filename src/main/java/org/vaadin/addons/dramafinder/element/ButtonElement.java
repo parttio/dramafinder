@@ -41,6 +41,17 @@ public class ButtonElement extends VaadinElement
     }
 
     /**
+     * Get the component's own text, the text {@code withText(..)} finds it
+     * by: a prefix or suffix component and a tooltip are left out. See {@link VaadinElement#getOwnText()}.
+     *
+     * @return the own text, or an empty string when the component has none
+     */
+    @Override
+    public String getText() {
+        return getOwnText();
+    }
+
+    /**
      * Get a {@code ButtonElement} by its accessible name or visible text.
      * <p>
      * The name is the {@code aria-label} when set, otherwise the button's own text; a
