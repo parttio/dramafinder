@@ -568,6 +568,29 @@ change after the click: a grid with no selection (`SelectionMode.NONE`), a
 single-select grid that doesn't allow deselecting
 (`setDeselectAllowed(false)`), or a server that rejected the selection.
 
+### Selection that navigates
+
+When selecting a row opens another view, as in a master list, the grid is gone
+after the click and `select` has no row left to check, so it fails. Click the row
+with `RowElement.click()` instead: it triggers the same selection but does not
+check it. Then assert on the target view.
+
+```java
+// View
+grid.asSingleSelect().addValueChangeListener(e -> {
+    if (e.getValue() != null) {
+        UI.getCurrent().navigate(GridNavigationTargetView.class);
+    }
+});
+```
+
+```java
+// Test
+GridElement grid = GridElement.getById(page, "select-navigates-grid");
+grid.findRow(1).orElseThrow().click();
+assertThat(page.locator("#navigation-target")).isVisible();
+```
+
 ## Sorting
 
 ```java
@@ -829,7 +852,8 @@ and `HasEnabledElement` (`assertEnabled()`, `assertDisabled()`), both read on th
   the selected state does not change (no selection mode, deselect not allowed,
   server rejected it), with `IllegalArgumentException` when the row does not
   exist, and with `IllegalStateException` when interactive content covers every
-  cell.
+  cell. For a row whose selection navigates away, use `RowElement.click()`; see
+  [Selection that navigates](#selection-that-navigates).
 - **Details need `setDetailsVisibleOnClick(true)`.** Otherwise `openDetails()` /
   `closeDetails()` fail; override `openDetails(RowElement)` /
   `closeDetails(RowElement)`.

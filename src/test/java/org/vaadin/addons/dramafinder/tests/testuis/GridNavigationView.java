@@ -3,6 +3,7 @@ package org.vaadin.addons.dramafinder.tests.testuis;
 import java.util.function.Function;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H2;
@@ -14,7 +15,7 @@ import com.vaadin.flow.router.RouterLink;
 
 /**
  * Grids whose cells hold links that navigate away, so clicking such a link
- * removes the grid from the DOM.
+ * removes the grid from the DOM, and one whose selection navigates away.
  */
 @PageTitle("Grid Navigation Demo")
 @Route(value = "grid-navigation", layout = MainLayout.class)
@@ -43,6 +44,23 @@ public class GridNavigationView extends Main {
         add(new H2("All Links Grid"), allLinksGrid);
         add(new H2("First Cell Covered Grid"), createGrid("first-covered-grid", person -> coverCell(
                 new RouterLink(person.firstName(), GridNavigationTargetView.class))));
+        add(new H2("Selection Navigates Grid"), createSelectionNavigatesGrid());
+    }
+
+    // A master list: selecting a row leaves the view, taking the grid with it
+    private static Grid<GridPerson> createSelectionNavigatesGrid() {
+        Grid<GridPerson> grid = new Grid<>();
+        grid.setId("select-navigates-grid");
+        grid.setHeight("300px");
+        grid.addColumn(GridPerson::firstName).setHeader("First Name");
+        grid.addColumn(GridPerson::lastName).setHeader("Last Name");
+        grid.setItems(GridBasicView.generatePersons(10));
+        grid.asSingleSelect().addValueChangeListener(e -> {
+            if (e.getValue() != null) {
+                UI.getCurrent().navigate(GridNavigationTargetView.class);
+            }
+        });
+        return grid;
     }
 
     private Grid<GridPerson> createGrid(String id, Function<GridPerson, Component> linkFactory) {
