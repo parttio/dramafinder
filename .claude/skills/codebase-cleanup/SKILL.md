@@ -18,7 +18,11 @@ Done when you can name the files that are off limits.
 
 ## 2. Find candidates
 
-Search the whole codebase, looking first at files changed since the last cleanup:
+Make two passes over the codebase, looking first at files changed since the last cleanup.
+
+**Architecture.** Follow step 1 ("Explore") of [`improve-codebase-architecture`](../improve-codebase-architecture/SKILL.md) to find shallow modules and leaky seams. The Skill tool can't start that skill, so read the file. Its report and grilling steps need a person: in an unattended run, skip them, and treat each finding as a candidate.
+
+**Hacks and duplication.** Search for:
 
 | Look for | Usual fix |
 | --- | --- |
@@ -43,6 +47,7 @@ These go to the maintainer as a question, never straight into a PR:
 - a change to public API: signature, visibility, exception type, or removing something deprecated
 - a change to behaviour users can observe, including timing and matching rules
 - anything that contradicts an ADR
+- an architecture finding that moves a seam or reshapes a module. Offer the strongest one per run; once the maintainer picks it, continue with step 3 ("Grilling loop") of `improve-codebase-architecture`
 
 Ask with a visual, not paragraphs: short **before** and **after** snippets side by side, one **alternative**, and one line on the **impact** for callers' code and the API. Recommend one.
 
@@ -51,6 +56,7 @@ Ask with a visual, not paragraphs: short **before** and **after** snippets side 
 - Run the tests that cover the code first, so you know they pass before you change it.
 - Edit in small steps. Keep existing tests as they are: a cleanup that needs a test's expectation changed is a behaviour change, so go back to step 3. Replacing a sleep with a wait is fine.
 - Keep comments that explain why. Match the surrounding style.
+- Once the change works, call the Skill tool with "simplify" on the diff (a skill built into Claude Code; without it, review the diff yourself for reuse and needless code). Keep only fixes that stay inside the theme.
 - Regenerate generated files when the repo says so. An unexpected diff in a generated API reference means the public API moved.
 
 Done when the covering tests pass, then the full build that CI runs passes once. For a changed wait, also run that test 5 times in a row.
