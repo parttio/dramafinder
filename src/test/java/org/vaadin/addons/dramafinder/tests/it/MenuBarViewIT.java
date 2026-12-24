@@ -12,6 +12,7 @@ import org.vaadin.addons.dramafinder.element.MenuItemElement;
 import org.vaadin.addons.dramafinder.spring.SpringPlaywrightIT;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -195,5 +196,26 @@ public class MenuBarViewIT extends SpringPlaywrightIT implements HasTestView {
 
     private void assertText(String text) {
         assertThat(page.locator("#text")).hasText(String.format("Clicked item: %s", text));
+    }
+
+    @Test
+    public void testItemTooltips() {
+        MenuBarElement menuBar = MenuBarElement.getById(page, "main-menu-bar");
+        MenuItemElement edit = menuBar.getMenuItemElement("Edit");
+        edit.assertTooltipHasText("Edit the document");
+        assertEquals("Edit the document", edit.getTooltipText());
+        MenuItemElement view = menuBar.getMenuItemElement("View");
+        view.assertTooltipHasText(null);
+        assertNull(view.getTooltipText());
+
+        edit.getLocator().hover();
+        edit.getTooltip().assertOpened();
+        edit.getTooltip().assertText("Edit the document");
+
+        MenuItemElement create = menuBar.openSubMenu("File").getMenuItemElement("New");
+        create.assertTooltipHasText("Create a document");
+        create.getLocator().hover();
+        create.getTooltip().assertOpened();
+        create.getTooltip().assertText("Create a document");
     }
 }

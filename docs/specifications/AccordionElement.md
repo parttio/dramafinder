@@ -156,6 +156,23 @@ boolean enabled = disabled.isEnabled();       // false
 boolean matches = disabled.isEnabled(false);  // true
 ```
 
+## Heading level
+
+`Accordion.setHeadingLevel(..)` (Vaadin 25.3+) gives every panel's summary a
+heading level for assistive technology:
+
+```java
+// View
+accordion.setHeadingLevel(3);
+```
+
+```java
+// Test
+accordion.assertHeadingLevel(3);                      // the accordion's property
+accordion.getPanel("Panel 1").assertHeadingLevel(3);  // role="heading" with aria-level="3"
+other.assertHeadingLevel(null);                       // no level set
+```
+
 ## CSS classes
 
 `AccordionElement` implements `HasStyleElement`:

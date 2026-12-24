@@ -372,6 +372,40 @@ labelledBy.assertAriaLabel(null);
 `assertAriaLabel(null)` asserts the attribute is absent; `getAriaLabel()` returns
 it, or `null`.
 
+## Accessible description
+
+A field's description is what a screen reader reads after its name: the element
+set with `setAriaDescribedBy(..)` (Vaadin 25.3+), then the helper, error message
+and tooltip.
+
+```java
+// View
+Span hint = new Span("Shared hint");
+hint.setId("hint");
+textField.setAriaDescribedBy("hint");
+```
+
+```java
+// Test
+field.assertAccessibleDescription("Shared hint");  // the whole description, as the browser exposes it
+field.assertAccessibleDescriptionRef("hint");      // only what setAriaDescribedBy set
+plain.assertAccessibleDescription(null);           // no description at all
+```
+
+Every field element has these methods (`HasAccessibleDescriptionElement`).
+
+## Input mode
+
+```java
+// View
+textField.setInputMode(InputMode.NUMERIC);   // Vaadin 25.3+
+```
+
+```java
+// Test
+field.assertInputMode("numeric");   // null asserts that none is set
+```
+
 ## Tooltip
 
 ```java

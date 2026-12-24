@@ -11,6 +11,7 @@ import org.vaadin.addons.dramafinder.spring.SpringPlaywrightIT;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -73,5 +74,20 @@ public class AccordionViewIT extends SpringPlaywrightIT implements HasTestView {
         panel1.assertOpened();
         panel1.assertContentVisible();
         assertThat(panel1.getContentLocator()).hasText("Content 1");
+    }
+
+    @Test
+    public void testHeadingLevel() {
+        AccordionElement accordion = new AccordionElement(page.locator(".custom-accordion"));
+        accordion.assertHeadingLevel(3);
+        assertEquals(3, accordion.getHeadingLevel());
+        accordion.getPanel("Component 1").assertHeadingLevel(3);
+        assertEquals(3, accordion.getPanel("Panel 2").getHeadingLevel());
+
+        AccordionElement withoutLevel = new AccordionElement(page.locator(".custom-css"));
+        withoutLevel.assertHeadingLevel(null);
+        assertNull(withoutLevel.getHeadingLevel());
+        withoutLevel.getPanel("Panel 1").assertHeadingLevel(null);
+        assertNull(withoutLevel.getPanel("Panel 1").getHeadingLevel());
     }
 }

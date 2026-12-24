@@ -1,6 +1,7 @@
 package org.vaadin.addons.dramafinder.tests.testuis;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.InputMode;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Main;
@@ -26,6 +27,7 @@ public class TextFieldView extends Main {
         createTextFieldWithAriaLabelledBy();
         createEnabledDisabledExample();
         createReadOnlyExample();
+        createInputModeExample();
     }
 
     private void createReadOnlyExample() {
@@ -130,5 +132,9 @@ public class TextFieldView extends Main {
         add(new H2(title), component);
     }
 
-
+    private void createInputModeExample() {
+        TextField textField = new TextField("Postal code");
+        textField.setInputMode(InputMode.NUMERIC);
+        addExample("Input mode Example", textField);
+    }
 }

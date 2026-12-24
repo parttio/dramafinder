@@ -5,6 +5,7 @@ import com.microsoft.playwright.Mouse;
 import com.microsoft.playwright.Page;
 import org.vaadin.addons.dramafinder.element.query.ComponentQuery;
 import org.vaadin.addons.dramafinder.element.query.Findable;
+import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
 import org.vaadin.addons.dramafinder.element.shared.HasStyleElement;
 import org.vaadin.addons.dramafinder.element.shared.HasThemeElement;
 import org.vaadin.addons.dramafinder.element.utils.IdLocator;
@@ -16,10 +17,11 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  * <p>
  * Provides helpers to read/change orientation, access primary/secondary slotted
  * content and control splitter position. Primary/secondary content is exposed
- * via the {@code slot} attribute, and the splitter is moved by property or drag.
+ * via the {@code slot} attribute, and the splitter is moved by drag or, from
+ * Vaadin 25.3 on, with the arrow keys. Focus lives on the splitter.
  */
 @PlaywrightElement(SplitLayoutElement.FIELD_TAG_NAME)
-public class SplitLayoutElement extends VaadinElement implements HasStyleElement, HasThemeElement,
+public class SplitLayoutElement extends VaadinElement implements FocusableElement, HasStyleElement, HasThemeElement,
         Findable<ComponentQuery<SplitLayoutElement>> {
 
     public static final String FIELD_TAG_NAME = "vaadin-split-layout";
@@ -73,6 +75,25 @@ public class SplitLayoutElement extends VaadinElement implements HasStyleElement
     }
 
     /**
+     * Locator for this layout's own splitter (shadow part="splitter"), the
+     * element that takes the focus and the arrow keys from Vaadin 25.3 on.
+     */
+    public Locator getSplitterLocator() {
+        // A host's shadow children count as its children: a nested layout is left out.
+        return getLocator().locator(":scope > [part='splitter']");
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Focus lives on the splitter. Before Vaadin 25.3 it is not focusable.
+     */
+    @Override
+    public Locator getFocusLocator() {
+        return getSplitterLocator();
+    }
+
+    /**
      * Assert that the layout orientation is vertical.
      */
     public void assertVertical() {
@@ -104,6 +125,29 @@ public class SplitLayoutElement extends VaadinElement implements HasStyleElement
         page.mouse().move(centerX + deltaX, centerY + deltaY,
                 new Mouse.MoveOptions().setSteps(10));
         page.mouse().up();
+        waitAfterAction();
+    }
+
+    /**
+     * Focus the splitter and move it with the arrow keys, as a keyboard user
+     * does (Vaadin 25.3+). The direction follows {@link #dragSplitterBy}:
+     * positive steps move it right in a horizontal layout and down in a vertical
+     * one, negative steps left and up.
+     * <p>
+     * The component sets the size of a step (16 pixels in Vaadin 25.3) and fires
+     * its drag-end event about 200 ms after the last key, which this method does
+     * not wait for: check the effect of a server-side listener with a retrying
+     * assertion.
+     *
+     * @param steps the number of key presses; zero only focuses the splitter
+     */
+    public void resizeWithKeyboard(int steps) {
+        boolean vertical = "vertical".equals(getLocator().getAttribute("orientation"));
+        String key = vertical ? (steps > 0 ? "ArrowDown" : "ArrowUp") : (steps > 0 ? "ArrowRight" : "ArrowLeft");
+        focus();
+        for (int i = 0; i < Math.abs(steps); i++) {
+            getSplitterLocator().press(key);
+        }
         waitAfterAction();
     }
 

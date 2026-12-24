@@ -60,6 +60,7 @@
 ## Shared interfaces implemented
 
 - FocusableElement
+- HasAccessibleDescriptionElement
 - HasAllowedCharPatternElement
 - HasAriaLabelElement
 - HasCheckedElement

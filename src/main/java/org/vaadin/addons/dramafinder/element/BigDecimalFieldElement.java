@@ -6,6 +6,7 @@ import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.query.InputFieldQuery;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAllowedCharPatternElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
 import org.vaadin.addons.dramafinder.element.shared.HasClearButtonElement;
@@ -26,7 +27,8 @@ import org.vaadin.addons.dramafinder.element.utils.IdLocator;
 public class BigDecimalFieldElement extends VaadinElement
         implements HasValidationPropertiesElement, HasInputFieldElement,
         HasPrefixElement, HasSuffixElement, HasClearButtonElement, HasPlaceholderElement, HasAllowedCharPatternElement,
-        HasThemeElement, FocusableElement, HasAriaLabelElement, HasEnabledElement, HasTooltipElement,
+        HasThemeElement, FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement,
+        HasTooltipElement,
         Findable<InputFieldQuery<BigDecimalFieldElement>> {
 
     public static final String FIELD_TAG_NAME = "vaadin-big-decimal-field";
@@ -108,6 +110,12 @@ public class BigDecimalFieldElement extends VaadinElement
      */
     public static BigDecimalFieldElement getByLabelContaining(Locator locator, String text) {
         return new BigDecimalFieldElement(ElementQueries.find(locator, BigDecimalFieldElement.class).withLabelContaining(text).getLocator());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────

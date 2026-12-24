@@ -557,7 +557,7 @@ Base abstraction shared by `<vaadin-login-form>` and `<vaadin-login-overlay>`.
 Base abstraction for Vaadin number-like fields.
 
 *abstract* **Extends:** VaadinElement  
-**Implements:** HasValidationPropertiesElement, HasInputFieldElement, HasPrefixElement, HasSuffixElement, HasClearButtonElement, HasPlaceholderElement, HasAllowedCharPatternElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasEnabledElement, HasTooltipElement  
+**Implements:** HasValidationPropertiesElement, HasInputFieldElement, HasPrefixElement, HasSuffixElement, HasClearButtonElement, HasPlaceholderElement, HasAllowedCharPatternElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasTooltipElement  
 
 **Constructors:**
 
@@ -602,6 +602,8 @@ PlaywrightElement for `<vaadin-accordion>`.
 - `void assertPanelOpened(String summary)` — Assert that the panel with the given summary is open.
 - `void assertPanelClosed(String summary)` — Assert that the panel with the given summary is closed.
 - `AccordionPanelElement getOpenedPanel()` — Get the currently opened panel.
+- `Integer getHeadingLevel()` — Get the heading level set on the accordion (Vaadin 25.3+), which its panels expose to assistive technology as `aria-level`.
+- `void assertHeadingLevel(Integer level)` — Assert the heading level set on the accordion, retrying until the timeout.
 
 ### AccordionPanelElement  `<vaadin-accordion-panel>`
 
@@ -636,6 +638,8 @@ PlaywrightElement for `<vaadin-accordion-panel>`.
 - `Locator getContentLocator()` — Locator pointing to the first non-slotted content element.
 - `void assertContentVisible()` — Assert that the content area is visible.
 - `void assertContentNotVisible()` — Assert that the content area is not visible.
+- `Integer getHeadingLevel()` — Get the heading level the summary exposes to assistive technology.
+- `void assertHeadingLevel(Integer level)` — Assert that the summary is a heading of the given level for assistive technology: `role="heading"` with that `aria-level`.
 
 ### AppLayoutElement  `<vaadin-app-layout>`
 
@@ -811,7 +815,7 @@ PlaywrightElement for `<vaadin-badge>`.
 PlaywrightElement for `<vaadin-big-decimal-field>`.
 
 **Extends:** VaadinElement  
-**Implements:** HasValidationPropertiesElement, HasInputFieldElement, HasPrefixElement, HasSuffixElement, HasClearButtonElement, HasPlaceholderElement, HasAllowedCharPatternElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasEnabledElement, HasTooltipElement, Findable  
+**Implements:** HasValidationPropertiesElement, HasInputFieldElement, HasPrefixElement, HasSuffixElement, HasClearButtonElement, HasPlaceholderElement, HasAllowedCharPatternElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasTooltipElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-big-decimal-field"`
 
@@ -990,7 +994,7 @@ PlaywrightElement for `<vaadin-card>`.
 PlaywrightElement for `<vaadin-checkbox>`.
 
 **Extends:** VaadinElement  
-**Implements:** FocusableElement, HasAriaLabelElement, HasCheckedElement, HasEnabledElement, HasHelperElement, HasStyleElement, HasLabelElement, HasValidationPropertiesElement, Findable  
+**Implements:** FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasCheckedElement, HasEnabledElement, HasHelperElement, HasStyleElement, HasLabelElement, HasValidationPropertiesElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-checkbox"`
 
@@ -1022,7 +1026,7 @@ PlaywrightElement for `<vaadin-checkbox>`.
 PlaywrightElement for `<vaadin-checkbox-group>`.
 
 **Extends:** VaadinElement  
-**Implements:** HasLabelElement, HasHelperElement, HasValidationPropertiesElement, HasEnabledElement, HasThemeElement, HasStyleElement, HasTooltipElement, Findable  
+**Implements:** HasLabelElement, HasAccessibleDescriptionElement, HasHelperElement, HasValidationPropertiesElement, HasEnabledElement, HasThemeElement, HasStyleElement, HasTooltipElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-checkbox-group"`
 
@@ -1058,7 +1062,7 @@ PlaywrightElement for `<vaadin-checkbox-group>`.
 PlaywrightElement for `<vaadin-combo-box>`.
 
 **Extends:** VaadinElement  
-**Implements:** FocusableElement, HasAriaLabelElement, HasInputFieldElement, HasPrefixElement, HasThemeElement, HasPlaceholderElement, HasEnabledElement, HasTooltipElement, HasValidationPropertiesElement, HasClearButtonElement, HasAllowedCharPatternElement, HasReadOnlyElement, Findable  
+**Implements:** FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasInputFieldElement, HasPrefixElement, HasThemeElement, HasPlaceholderElement, HasEnabledElement, HasTooltipElement, HasValidationPropertiesElement, HasClearButtonElement, HasAllowedCharPatternElement, HasReadOnlyElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-combo-box"`, `String FIELD_ITEM_TAG_NAME = "vaadin-combo-box-item"`
 
@@ -1181,6 +1185,10 @@ PlaywrightElement for an open `<vaadin-context-menu>`.
 - `Locator getListBoxLocator()` — Locator for the context menu list box.
 - `void assertItemChecked(String itemLabel)` — Assert that a checkable menu item is checked.
 - `void assertItemNotChecked(String itemLabel)` — Assert that a checkable menu item is not checked.
+- `TooltipElement getTooltip()` — The tooltip of the context menu, which all its items share, those of sub-menus included.
+- `void hoverItem(String itemLabel)` — Hover a menu item, which shows its tooltip and opens its submenu, if any.
+- `String getItemTooltipText(String itemLabel)` — The tooltip text set on a menu item, whether the tooltip is shown or not.
+- `void assertItemTooltipHasText(String itemLabel, String text)` — Assert the tooltip text set on a menu item, whether the tooltip is shown or not, retrying until the timeout.
 
 ### CustomFieldElement  `<vaadin-custom-field>`
 
@@ -1223,7 +1231,7 @@ PlaywrightElement for `<vaadin-custom-field>`.
 PlaywrightElement for `<vaadin-date-picker>`.
 
 **Extends:** VaadinElement  
-**Implements:** HasInputFieldElement, HasValidationPropertiesElement, HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement, Findable  
+**Implements:** HasInputFieldElement, HasValidationPropertiesElement, HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-date-picker"`
 
@@ -1249,13 +1257,26 @@ PlaywrightElement for `<vaadin-date-picker>`.
 - `void setValue(String value)` — Type `value` into the input and press Enter there, as a user does.
 - `void assertValue(String value)` — Assert that the input value equals the provided string.
 - `void assertValue(LocalDate value)` — Assert that the value equals the provided date.
+- `void open()` — Open the calendar.
+- `void close()` — Close the calendar.
+- `boolean isOpened()` — Whether the calendar is currently open.
+- `void assertOpened()` — Assert that the calendar is open.
+- `void assertClosed()` — Assert that the calendar is closed.
+- `Locator getDialogLocator()` — Locator for the calendar, the `role="dialog"` element.
+- `void assertDialogAccessibleName(String name)` — Assert the accessible name of the calendar dialog, `"Calendar"` unless `DatePickerI18n.setDialogAccessibleName(..)` changes it (Vaadin 25.3+).
+- `boolean isDateDisabled(LocalDate date)` — Whether the user cannot select a date: it is outside min and max, or disabled by `setDisabledDates(..)`, `setDisabledWeekdays(..)` or a date metadata provider (Vaadin 25.3+), whose answer is waited for.
+- `void assertDateDisabled(LocalDate date)` — Assert that the user cannot select a date, retrying until the timeout.
+- `void assertDateEnabled(LocalDate date)` — Assert that the user can select a date, retrying until the timeout.
+- `List<String> getDateParts(LocalDate date)` — Get the part names of a date's cell: the component's own (`date`, `today`, `selected`, `disabled`, `past`, ...) and those a date metadata provider adds (Vaadin 25.3+).
+- `void assertDateHasPart(LocalDate date, String part)` — Assert that a date's cell has a part name, among any others, retrying until the timeout.
+- `void assertDateHasNoPart(LocalDate date, String part)` — Assert that a date's cell does not have a part name, retrying until the timeout.
 
 ### DateTimePickerElement  `<vaadin-date-time-picker>`
 
 PlaywrightElement for `<vaadin-date-time-picker>`.
 
 **Extends:** VaadinElement  
-**Implements:** HasInputFieldElement, HasValidationPropertiesElement, HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement, Findable  
+**Implements:** HasInputFieldElement, HasValidationPropertiesElement, HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-date-time-picker"`, `DateTimeFormatter ISO_LOCAL_DATE_TIME = …`
 
@@ -1868,7 +1889,7 @@ PlaywrightElement for a menu bar sub-menu, the list `<vaadin-menu-bar-list-box>`
 PlaywrightElement for a menu bar item: a top-level `<vaadin-menu-bar-button>` or a sub-menu `<vaadin-menu-bar-item>`.
 
 **Extends:** VaadinElement  
-**Implements:** HasThemeElement, HasStyleElement, HasAriaLabelElement, HasEnabledElement, Findable  
+**Implements:** HasThemeElement, HasStyleElement, HasAriaLabelElement, HasEnabledElement, HasTooltipElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-menu-bar-button"`, `String SUB_MENU_ITEM_TAG_NAME = "vaadin-menu-bar-item"`, `String SELECTOR = …`
 
@@ -1890,6 +1911,9 @@ PlaywrightElement for a menu bar item: a top-level `<vaadin-menu-bar-button>` or
 - `void assertOverflowed()` — Assert that this top-level item is collapsed into the overflow menu, retrying until the menu bar has laid out its items.
 - `void assertNotOverflowed()` — Assert that this item is shown in the menu bar itself, not collapsed into the overflow menu, retrying until the menu bar has laid out its items.
 - `String getAccessibleName()` — Get the menu item's accessible name: its `aria-label` or `aria-labelledby` text when either attribute is set, otherwise its own text, without slotted children such as an icon or a tooltip — what `withAccessibleName` matches.
+- `TooltipElement getTooltip()` — The tooltip of the menu bar, which all its items share.
+- `String getTooltipText()` — The tooltip text set on this item, whether the tooltip is shown or not.
+- `void assertTooltipHasText(String text)` — Assert the tooltip text set on this item, whether the tooltip is shown or not, retrying until the timeout.
 
 ### MessageInputElement  `<vaadin-message-input>`
 
@@ -1975,7 +1999,7 @@ PlaywrightElement for `<vaadin-message-list>`.
 PlaywrightElement for `<vaadin-multi-select-combo-box>`.
 
 **Extends:** VaadinElement  
-**Implements:** FocusableElement, HasAriaLabelElement, HasInputFieldElement, HasThemeElement, HasPlaceholderElement, HasEnabledElement, HasTooltipElement, HasValidationPropertiesElement, HasClearButtonElement, HasAllowedCharPatternElement, HasReadOnlyElement, Findable  
+**Implements:** FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasInputFieldElement, HasThemeElement, HasPlaceholderElement, HasEnabledElement, HasTooltipElement, HasValidationPropertiesElement, HasClearButtonElement, HasAllowedCharPatternElement, HasReadOnlyElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-multi-select-combo-box"`, `String FIELD_ITEM_TAG_NAME = "vaadin-multi-select-combo-box-item"`, `String FIELD_CHIP_TAG_NAME = "vaadin-multi-select-combo-box-chip"`
 
@@ -2214,7 +2238,7 @@ PlaywrightElement for `<vaadin-radio-button>`.
 PlaywrightElement for `<vaadin-radio-group>`.
 
 **Extends:** VaadinElement  
-**Implements:** HasLabelElement, HasEnabledElement, HasHelperElement, HasValidationPropertiesElement, Findable  
+**Implements:** HasLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasHelperElement, HasValidationPropertiesElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-radio-group"`
 
@@ -2249,7 +2273,7 @@ PlaywrightElement for `<vaadin-radio-group>`.
 PlaywrightElement for `<vaadin-select>`.
 
 **Extends:** VaadinElement  
-**Implements:** FocusableElement, HasAriaLabelElement, HasInputFieldElement, HasPrefixElement, HasThemeElement, HasPlaceholderElement, HasEnabledElement, HasTooltipElement, HasValidationPropertiesElement, Findable  
+**Implements:** FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasInputFieldElement, HasPrefixElement, HasThemeElement, HasPlaceholderElement, HasEnabledElement, HasTooltipElement, HasValidationPropertiesElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-select"`, `String FIELD_ITEM_TAG_NAME = "vaadin-select-item"`, `String FIELD_OVERLAY_TAG_NAME = "vaadin-select-list-box"`
 
@@ -2352,7 +2376,7 @@ PlaywrightElement for `<vaadin-side-nav-item>`.
 PlaywrightElement for `<vaadin-slider>` (the Flow `IntegerSlider` and `DecimalSlider` components).
 
 **Extends:** VaadinElement  
-**Implements:** HasLabelElement, HasHelperElement, HasEnabledElement, HasReadOnlyElement, FocusableElement, HasThemeElement, HasStyleElement, HasTooltipElement, Findable  
+**Implements:** HasLabelElement, HasAccessibleDescriptionElement, HasHelperElement, HasEnabledElement, HasReadOnlyElement, FocusableElement, HasThemeElement, HasStyleElement, HasTooltipElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-slider"`
 
@@ -2397,7 +2421,7 @@ PlaywrightElement for `<vaadin-slider>` (the Flow `IntegerSlider` and `DecimalSl
 PlaywrightElement for `vaadin-split-layout`.
 
 **Extends:** VaadinElement  
-**Implements:** HasStyleElement, HasThemeElement, Findable  
+**Implements:** FocusableElement, HasStyleElement, HasThemeElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-split-layout"`
 
@@ -2419,16 +2443,19 @@ PlaywrightElement for `vaadin-split-layout`.
 - `Locator getPrimaryLocator()` — Locator for the primary content (slot="primary").
 - `Locator getSecondaryLocator()` — Locator for the secondary content (slot="secondary").
 - `Locator getHandleLocator()` — Locator for the splitter handle (shadow part="handle").
+- `Locator getSplitterLocator()` — Locator for this layout's own splitter (shadow part="splitter"), the element that takes the focus and the arrow keys from Vaadin 25.3 on.
+- `Locator getFocusLocator()` — Focus lives on the splitter.
 - `void assertVertical()` — Assert that the layout orientation is vertical.
 - `void assertHorizontal()` — Assert that the layout orientation is horizontal.
 - `void dragSplitterBy(double deltaX, double deltaY)` — Drag the splitter by a delta offset in pixels.
+- `void resizeWithKeyboard(int steps)` — Focus the splitter and move it with the arrow keys, as a keyboard user does (Vaadin 25.3+).
 
 ### SwitchElement  `<vaadin-switch>`
 
 PlaywrightElement for `<vaadin-switch>`.
 
 **Extends:** VaadinElement  
-**Implements:** FocusableElement, HasAriaLabelElement, HasCheckedElement, HasEnabledElement, HasHelperElement, HasStyleElement, HasLabelElement, HasValidationPropertiesElement, Findable  
+**Implements:** FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasCheckedElement, HasEnabledElement, HasHelperElement, HasStyleElement, HasLabelElement, HasValidationPropertiesElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-switch"`
 
@@ -2586,9 +2613,9 @@ PlaywrightElement for `<vaadin-text-area>`.
 PlaywrightElement for `<vaadin-text-field>`
 
 **Extends:** VaadinElement  
-**Implements:** HasValidationPropertiesElement, HasInputFieldElement, HasPrefixElement, HasSuffixElement, HasClearButtonElement, HasPlaceholderElement, HasAllowedCharPatternElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasEnabledElement, HasReadOnlyElement, HasTooltipElement, Findable  
+**Implements:** HasValidationPropertiesElement, HasInputFieldElement, HasPrefixElement, HasSuffixElement, HasClearButtonElement, HasPlaceholderElement, HasAllowedCharPatternElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasReadOnlyElement, HasTooltipElement, Findable  
 
-**Constants:** `String FIELD_TAG_NAME = "vaadin-text-field"`, `String MAXLENGTH_ATTRIBUTE = "maxlength"`, `String PATTERN_ATTRIBUTE = "pattern"`, `String MIN_LENGTH_ATTRIBUTE = "minLength"`
+**Constants:** `String FIELD_TAG_NAME = "vaadin-text-field"`, `String MAXLENGTH_ATTRIBUTE = "maxlength"`, `String PATTERN_ATTRIBUTE = "pattern"`, `String MIN_LENGTH_ATTRIBUTE = "minLength"`, `String INPUT_MODE_ATTRIBUTE = "inputmode"`
 
 **Constructors:**
 
@@ -2616,13 +2643,15 @@ PlaywrightElement for `<vaadin-text-field>`
 - `String getPattern()` — Get the current pattern of the text field.
 - `void setPattern(String pattern)` — Set the pattern for the text field.
 - `void assertPattern(String pattern)` — Assert that the pattern of the text field is as expected.
+- `String getInputMode()` — Get the input mode: which virtual keyboard a touch device shows (Vaadin 25.3+).
+- `void assertInputMode(String inputMode)` — Assert that the input mode of the text field is as expected.
 
 ### TimePickerElement  `<vaadin-time-picker>`
 
 PlaywrightElement for `<vaadin-time-picker>`.
 
 **Extends:** VaadinElement  
-**Implements:** HasInputFieldElement, HasValidationPropertiesElement, HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement, Findable  
+**Implements:** HasInputFieldElement, HasValidationPropertiesElement, HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-time-picker"`, `DateTimeFormatter LOCAL_TIME = DateTimeFormatter.ofPattern("HH:mm")`
 
@@ -2826,6 +2855,20 @@ Mixin for components that can receive keyboard focus.
 - `String getTabIndex()` — Current tab index as string (from `tabIndex` attribute).
 - `void assertIsFocused()` — Assert that the component has focus.
 - `void assertIsNotFocused()` — Assert that the component does not have focus.
+
+### HasAccessibleDescriptionElement
+
+Mixin for field components with an accessible description: the text a screen reader announces after the name, taken from the elements listed in `aria-describedby`.
+
+**Extends:** HasLocatorElement  
+
+**Methods:**
+
+- `Locator getAccessibleDescriptionLocator()` — Locator carrying `aria-describedby`.
+- `String getAccessibleDescriptionRef()` — Get the `accessibleDescriptionRef` property: the ids set with `setAriaDescribedBy(..)`, without those of the helper, error message or tooltip.
+- `void assertAccessibleDescriptionRef(String ref)` — Assert the `accessibleDescriptionRef` property, retrying until the timeout.
+- `String getAccessibleDescription()` — Get the whole accessible description: the texts of all the elements listed in `aria-describedby`, the helper, error message and tooltip included, joined with a space.
+- `void assertAccessibleDescription(String description)` — Assert the whole accessible description as the browser exposes it, the helper, error message and tooltip included, retrying until the timeout.
 
 ### HasAllowedCharPatternElement
 

@@ -9,6 +9,7 @@ import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.query.SelectQuery;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.utils.IdLocator;
 import org.vaadin.addons.dramafinder.element.utils.ItemLocator;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
@@ -31,7 +32,7 @@ import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventua
  */
 @PlaywrightElement(SelectElement.FIELD_TAG_NAME)
 public class SelectElement extends VaadinElement
-        implements FocusableElement, HasAriaLabelElement, HasInputFieldElement,
+        implements FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasInputFieldElement,
         HasPrefixElement, HasThemeElement, HasPlaceholderElement,
         HasEnabledElement, HasTooltipElement, HasValidationPropertiesElement,
         Findable<SelectQuery<SelectElement>> {
@@ -242,6 +243,12 @@ public class SelectElement extends VaadinElement
         return new SelectElement(ElementQueries.find(locator, SelectElement.class).withLabelContaining(text).getLocator());
     }
 
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
+    }
 
     // ── Lookup by id or test id ────────────────────────────────────────
 

@@ -12,9 +12,11 @@ import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
 import org.vaadin.addons.dramafinder.element.shared.HasEnabledElement;
 import org.vaadin.addons.dramafinder.element.shared.HasStyleElement;
 import org.vaadin.addons.dramafinder.element.shared.HasThemeElement;
+import org.vaadin.addons.dramafinder.element.shared.HasTooltipElement;
 import org.vaadin.addons.dramafinder.element.utils.ItemLocator;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventually;
 
 /**
  * PlaywrightElement for a menu bar item: a top-level {@code <vaadin-menu-bar-button>}
@@ -26,7 +28,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @PlaywrightElement(MenuItemElement.SELECTOR)
 public class MenuItemElement extends VaadinElement implements HasThemeElement, HasStyleElement, HasAriaLabelElement,
-        HasEnabledElement, Findable<TextQuery<MenuItemElement>> {
+        HasEnabledElement, HasTooltipElement, Findable<TextQuery<MenuItemElement>> {
 
     /** Tag of a top-level item, a button of the menu bar. */
     public static final String FIELD_TAG_NAME = "vaadin-menu-bar-button";
@@ -293,5 +295,52 @@ public class MenuItemElement extends VaadinElement implements HasThemeElement, H
     @Override
     public String getAccessibleName() {
         return AccessibleNames.labelledOrOwnText(getLocator());
+    }
+
+    /**
+     * The tooltip of the menu bar, which all its items share.
+     * <p>
+     * It holds the text of the item last hovered or focused: hover this item
+     * first ({@code getLocator().hover()}), then use {@code assertOpened()} or
+     * {@code getPosition()}. {@link #getTooltipText()} needs no hover.
+     *
+     * @return the menu bar's {@link TooltipElement}
+     */
+    @Override
+    public TooltipElement getTooltip() {
+        return new TooltipElement(getLocator().locator(
+                "xpath=ancestor::" + MenuBarElement.FIELD_TAG_NAME + "[1]/" + TooltipElement.FIELD_TAG_NAME));
+    }
+
+    /**
+     * The tooltip text set on this item, whether the tooltip is shown or not.
+     * Read without waiting.
+     *
+     * @return the tooltip text, or {@code null} when the item has none
+     */
+    @Override
+    public String getTooltipText() {
+        return tooltipTextOf(getLocator());
+    }
+
+    /**
+     * Assert the tooltip text set on this item, whether the tooltip is shown or
+     * not, retrying until the timeout.
+     *
+     * @param text the expected text, or {@code null} to assert that the item has no tooltip
+     */
+    @Override
+    public void assertTooltipHasText(String text) {
+        assertEventually(getLocator().page(), "Menu item tooltip", this::getTooltipText, text);
+    }
+
+    /**
+     * The tooltip text of a menu bar or context menu item. The menu keeps one
+     * {@code vaadin-tooltip} for all its items, filled on hover, so the text is
+     * read from the item the component rendered: {@code item} on a menu bar
+     * button, {@code _item} on a list item.
+     */
+    static String tooltipTextOf(Locator item) {
+        return (String) item.evaluate("el => (el.item ?? el._item)?.tooltip || null");
     }
 }

@@ -1,7 +1,10 @@
 package org.vaadin.addons.dramafinder.element;
 
+import java.util.regex.Pattern;
+
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
 import org.vaadin.addons.dramafinder.element.query.ComponentQuery;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.shared.HasDisabledAttributeElement;
@@ -99,6 +102,32 @@ public class AccordionPanelElement extends VaadinElement implements HasDisabledA
                 new Locator.FilterOptions().setHas(
                         locator.page().locator(FIELD_HEADING_TAG_NAME + "[opened]")
                 )));
+    }
+
+    /**
+     * Get the heading level the summary exposes to assistive technology.
+     *
+     * @return the {@code aria-level} of the summary heading, or {@code null} when
+     *         the accordion sets no heading level
+     */
+    public Integer getHeadingLevel() {
+        String level = getSummaryLocator().getAttribute("aria-level");
+        return level == null ? null : Integer.valueOf(level);
+    }
+
+    /**
+     * Assert that the summary is a heading of the given level for assistive
+     * technology: {@code role="heading"} with that {@code aria-level}.
+     *
+     * @param level the expected level, or {@code null} to assert a heading without a level
+     */
+    public void assertHeadingLevel(Integer level) {
+        assertThat(getSummaryLocator()).hasRole(AriaRole.HEADING);
+        if (level != null) {
+            assertThat(getSummaryLocator()).hasAttribute("aria-level", level.toString());
+        } else {
+            assertThat(getSummaryLocator()).not().hasAttribute("aria-level", Pattern.compile(".*"));
+        }
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────

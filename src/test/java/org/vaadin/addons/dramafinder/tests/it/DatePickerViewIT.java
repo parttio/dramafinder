@@ -8,10 +8,13 @@ import org.vaadin.addons.dramafinder.spring.SpringPlaywrightIT;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.vaadin.addons.dramafinder.element.query.ElementQueries.find;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 public class DatePickerViewIT extends SpringPlaywrightIT {
@@ -170,5 +173,63 @@ public class DatePickerViewIT extends SpringPlaywrightIT {
         DatePickerElement datePickerElement = DatePickerElement.getByLabel(page, "Appointment date");
         datePickerElement.assertVisible();
         datePickerElement.assertTooltipHasText("Tooltip for datepicker");
+    }
+
+    @Test
+    public void testDateMetadata() {
+        DatePickerElement picker = DatePickerElement.getByLabel(page, "Delivery date");
+        // Far apart, so each read scrolls to a month the provider has not answered for yet
+        assertTrue(picker.isDateDisabled(LocalDate.of(2026, 3, 10)));
+        picker.assertClosed();
+        assertFalse(picker.isDateDisabled(LocalDate.of(2026, 3, 11)));
+        picker.assertDateDisabled(LocalDate.of(2031, 7, 10));
+        picker.assertDateEnabled(LocalDate.of(2019, 1, 11));
+
+        assertTrue(picker.getDateParts(LocalDate.of(2023, 5, 11)).containsAll(List.of("date", "past", "holiday")));
+        picker.assertDateHasPart(LocalDate.of(2026, 3, 11), "holiday");
+        picker.assertDateHasNoPart(LocalDate.of(2026, 3, 12), "holiday");
+        picker.assertDateHasNoPart(LocalDate.of(2026, 3, 11), "holi");
+
+        picker.assertClosed();
+        picker.assertValid();
+        picker.assertValue((LocalDate) null);
+        assertThat(page.locator("#delivery-changes")).hasText("no change");
+    }
+
+    @Test
+    public void testDateStateKeepsAnOpenCalendarOpen() {
+        DatePickerElement picker = DatePickerElement.getByLabel(page, "Delivery date");
+        picker.open();
+        picker.assertOpened();
+        picker.assertDateDisabled(LocalDate.of(2026, 3, 10));
+        assertTrue(picker.isOpened());
+        picker.close();
+        picker.assertClosed();
+        assertFalse(picker.isOpened());
+    }
+
+    @Test
+    public void testDisabledDatesAndWeekdays() {
+        DatePickerElement picker = DatePickerElement.getByLabel(page, "Weekday date");
+        picker.assertDateDisabled(LocalDate.of(2026, 3, 4));
+        picker.assertDateEnabled(LocalDate.of(2026, 3, 5));
+        picker.assertDateDisabled(LocalDate.of(2026, 3, 7));
+    }
+
+    @Test
+    public void testDateOutsideMinAndMaxIsDisabled() {
+        DatePickerElement picker = DatePickerElement.getByLabel(page, "Vacation date");
+        picker.assertDateEnabled(LocalDate.now());
+        picker.assertDateHasPart(LocalDate.now(), "today");
+        picker.assertDateDisabled(LocalDate.now().minusDays(1));
+        picker.assertDateDisabled(LocalDate.now().plusDays(31));
+        // Reading leaves the value alone
+        picker.assertValue(LocalDate.now().plusDays(7));
+    }
+
+    @Test
+    public void testDialogAccessibleName() {
+        DatePickerElement.getByLabel(page, "Delivery date").assertDialogAccessibleName("Delivery calendar");
+        DatePickerElement.getByLabel(page, "Appointment date").assertDialogAccessibleName("Calendar");
     }
 }

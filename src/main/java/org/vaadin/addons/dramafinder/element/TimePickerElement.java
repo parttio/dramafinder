@@ -9,6 +9,7 @@ import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.query.InputFieldQuery;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
 import org.vaadin.addons.dramafinder.element.shared.HasClearButtonElement;
 import org.vaadin.addons.dramafinder.element.shared.HasEnabledElement;
@@ -31,6 +32,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 @PlaywrightElement(TimePickerElement.FIELD_TAG_NAME)
 public class TimePickerElement extends VaadinElement implements HasInputFieldElement, HasValidationPropertiesElement,
         HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement,
+        HasAccessibleDescriptionElement,
         HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement,
         Findable<InputFieldQuery<TimePickerElement>> {
 
@@ -180,6 +182,12 @@ public class TimePickerElement extends VaadinElement implements HasInputFieldEle
      */
     public static TimePickerElement getByLabelContaining(Locator locator, String text) {
         return new TimePickerElement(ElementQueries.find(locator, TimePickerElement.class).withLabelContaining(text).getLocator());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────

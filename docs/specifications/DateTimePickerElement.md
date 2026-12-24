@@ -231,6 +231,17 @@ find(page, ButtonElement.class).withAccessibleName("Enable/Disable").single().cl
 toggled.assertEnabled();                        // both halves enabled
 ```
 
+## Disabled dates and the calendar
+
+The calendar belongs to the date half, so its checks are on `getDatePicker()`:
+
+```java
+dateTimePicker.getDatePicker().assertDateDisabled(LocalDate.of(2026, 12, 25));
+dateTimePicker.getDatePicker().assertDialogAccessibleName("Calendar");
+```
+
+See [Date Picker](DatePickerElement.md#disabled-dates-and-date-parts).
+
 ## Pitfalls
 
 - **`setValue(String)` / `assertValue(String)` see the date half only.**

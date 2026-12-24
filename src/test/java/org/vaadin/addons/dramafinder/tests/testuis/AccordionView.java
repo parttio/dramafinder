@@ -35,6 +35,7 @@ public class AccordionView extends Main {
     private void createComponentExample() {
         Accordion accordion = new Accordion();
         accordion.addClassName("custom-accordion");
+        accordion.setHeadingLevel(3);
 
         accordion.add("Component 1", new Span("Content 1"));
         accordion.add("Panel 2", new Span("Content 2"));

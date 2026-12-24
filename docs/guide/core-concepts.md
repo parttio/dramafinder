@@ -150,6 +150,7 @@ because they all implement `HasHelperElement`.
 | `HasThemeElement` | `assertTheme`, `assertHasThemeVariant`, `assertHasNoThemeVariant` |
 | `HasStyleElement` | `getCssClass`, `assertCssClass` |
 | `HasAriaLabelElement` | `getAriaLabel`, `assertAriaLabel` |
+| `HasAccessibleDescriptionElement` | `getAccessibleDescription`, `assertAccessibleDescription`, `assertAccessibleDescriptionRef` |
 | `FocusableElement` | `focus`, `blur`, `assertIsFocused`, `assertIsNotFocused` |
 | `HasAllowedCharPatternElement` | `setAllowedCharPattern`, `assertAllowedCharPattern` |
 

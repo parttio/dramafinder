@@ -9,6 +9,7 @@ import com.microsoft.playwright.Page;
 import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.query.InputFieldQuery;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.utils.IdLocator;
 import org.vaadin.addons.dramafinder.element.utils.ItemLocator;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
@@ -35,7 +36,7 @@ import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventua
  */
 @PlaywrightElement(MultiSelectComboBoxElement.FIELD_TAG_NAME)
 public class MultiSelectComboBoxElement extends VaadinElement
-        implements FocusableElement, HasAriaLabelElement, HasInputFieldElement,
+        implements FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasInputFieldElement,
         HasThemeElement, HasPlaceholderElement,
         HasEnabledElement, HasTooltipElement, HasValidationPropertiesElement,
         HasClearButtonElement, HasAllowedCharPatternElement, HasReadOnlyElement,
@@ -590,6 +591,12 @@ public class MultiSelectComboBoxElement extends VaadinElement
     private Locator getOverlayItem(String label) {
         return ItemLocator.byExactText(getLocator(),
                 FIELD_ITEM_TAG_NAME + ":not([hidden])", label);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────
