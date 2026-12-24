@@ -37,6 +37,7 @@ import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.messages.MessageInput;
 import com.vaadin.flow.component.messages.MessageList;
+import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
@@ -164,6 +165,7 @@ public class IdLookupView extends Main {
                 new Object[] {new PasswordField("Password"), "PasswordFieldElement"},
                 new Object[] {new ProgressBar(), "ProgressBarElement"},
                 new Object[] {radioGroup, "RadioButtonGroupElement"},
+                new Object[] {new Scroller(new Span("Scrolled")), "ScrollerElement"},
                 new Object[] {select, "SelectElement"},
                 new Object[] {sideNav, null},
                 new Object[] {new IntegerSlider("Slider"), "SliderElement"},
