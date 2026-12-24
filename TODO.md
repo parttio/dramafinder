@@ -24,6 +24,7 @@
 - Email Field
 - Form Layout
 - Grid
+- Icon
 - Integer Field
 - ListBox (multiple and single)
 - Login Form

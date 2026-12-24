@@ -1,0 +1,144 @@
+package org.vaadin.addons.dramafinder.element;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import org.vaadin.addons.dramafinder.element.query.ComponentQuery;
+import org.vaadin.addons.dramafinder.element.query.Findable;
+import org.vaadin.addons.dramafinder.element.shared.HasStyleElement;
+import org.vaadin.addons.dramafinder.element.utils.IdLocator;
+
+import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventually;
+
+/**
+ * PlaywrightElement for {@code <vaadin-icon>}.
+ * <p>
+ * Reads and asserts which icon is shown: the name of an icon from an icon set
+ * (Flow's {@code Icon}) or the source of a standalone SVG (Flow's
+ * {@code SvgIcon}). An icon that uses one has no value for the other.
+ */
+@PlaywrightElement(IconElement.FIELD_TAG_NAME)
+public class IconElement extends VaadinElement implements HasStyleElement,
+        Findable<ComponentQuery<IconElement>> {
+
+    public static final String FIELD_TAG_NAME = "vaadin-icon";
+    public static final String ICON_ATTRIBUTE = "icon";
+
+    /**
+     * Create an {@code IconElement} from an existing locator.
+     *
+     * @param locator the locator for the {@code <vaadin-icon>} element
+     */
+    public IconElement(Locator locator) {
+        super(locator);
+    }
+
+    /**
+     * Get the name of the icon, with its icon set: {@code vaadin:check} for
+     * {@code VaadinIcon.CHECK}.
+     *
+     * @return the {@code icon} attribute, or {@code null} when the icon does not
+     *         come from an icon set (an SVG source or a font icon, for which the
+     *         component leaves the attribute empty)
+     */
+    public String getIconName() {
+        return emptyToNull(getLocator().getAttribute(ICON_ATTRIBUTE));
+    }
+
+    /**
+     * Assert the name of the icon, retrying until the timeout.
+     *
+     * @param iconName the full name including the icon set, e.g.
+     *                 {@code vaadin:check}, or {@code null} to assert that the
+     *                 icon does not come from an icon set
+     */
+    public void assertIcon(String iconName) {
+        assertEventually(getLocator().page(), "Icon name", this::getIconName, iconName);
+    }
+
+    /**
+     * Get the source of a standalone SVG icon, as set on the component: a URL
+     * or a {@code data:image/svg+xml} string.
+     *
+     * @return the {@code src} property, or {@code null} when the icon has no
+     *         source (an icon from an icon set or a font icon)
+     */
+    public String getSrc() {
+        return emptyToNull((String) getProperty("src"));
+    }
+
+    /**
+     * Assert the source of a standalone SVG icon, retrying until the timeout.
+     *
+     * @param src the full source, or {@code null} to assert that the icon has
+     *            no source
+     */
+    public void assertSrc(String src) {
+        assertEventually(getLocator().page(), "Icon src", this::getSrc, src);
+    }
+
+    private static String emptyToNull(String value) {
+        return value == null || value.isEmpty() ? null : value;
+    }
+
+    // ── Lookup by id or test id ────────────────────────────────────────
+
+    /**
+     * Get an {@code IconElement} by its {@code id}, searching the entire page.
+     * <p>
+     * A fallback for a component without a user-visible name: prefer the label or
+     * text lookups when there is one. The id must match in full; two components
+     * with that id fail with a strict-mode error.
+     *
+     * @param page the Playwright page
+     * @param id   the full {@code id}
+     * @return the matching {@code IconElement}
+     */
+    public static IconElement getById(Page page, String id) {
+        return new IconElement(IdLocator.byId(page, FIELD_TAG_NAME, id));
+    }
+
+    /**
+     * Get an {@code IconElement} by its {@code id}, scoped to the given locator.
+     * <p>
+     * A fallback for a component without a user-visible name. The id must match in
+     * full; two components with that id inside the scope fail with a strict-mode
+     * error.
+     *
+     * @param locator the locator whose subtree is searched
+     * @param id      the full {@code id}
+     * @return the matching {@code IconElement}
+     */
+    public static IconElement getById(Locator locator, String id) {
+        return new IconElement(IdLocator.byId(locator, FIELD_TAG_NAME, id));
+    }
+
+    /**
+     * Get an {@code IconElement} by its test id, searching the entire page.
+     * <p>
+     * The test id is Playwright's test id attribute, {@code data-testid} unless
+     * reconfigured — the attribute Flow's {@code Component.setTestId(String)} sets.
+     * A fallback for a component without a user-visible name; it must match in
+     * full, and two components with that test id fail with a strict-mode error.
+     *
+     * @param page   the Playwright page
+     * @param testId the full test id
+     * @return the matching {@code IconElement}
+     */
+    public static IconElement getByTestId(Page page, String testId) {
+        return new IconElement(IdLocator.byTestId(page, FIELD_TAG_NAME, testId));
+    }
+
+    /**
+     * Get an {@code IconElement} by its test id, scoped to the given locator.
+     * <p>
+     * See {@link #getByTestId(Page, String)}; only components inside the scope are
+     * considered.
+     *
+     * @param locator the locator whose subtree is searched
+     * @param testId  the full test id
+     * @return the matching {@code IconElement}
+     */
+    public static IconElement getByTestId(Locator locator, String testId) {
+        return new IconElement(IdLocator.byTestId(locator, FIELD_TAG_NAME, testId));
+    }
+}

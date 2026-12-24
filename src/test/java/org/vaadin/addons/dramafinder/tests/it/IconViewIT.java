@@ -1,0 +1,100 @@
+package org.vaadin.addons.dramafinder.tests.it;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.vaadin.addons.dramafinder.element.ButtonElement;
+import org.vaadin.addons.dramafinder.element.IconElement;
+import org.vaadin.addons.dramafinder.spring.SpringPlaywrightIT;
+import org.vaadin.addons.dramafinder.tests.testuis.IconView;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.vaadin.addons.dramafinder.element.query.ElementQueries.find;
+
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+public class IconViewIT extends SpringPlaywrightIT {
+
+    @Override
+    public String getView() {
+        return "icon";
+    }
+
+    @Test
+    public void testTitle() {
+        assertThat(page).hasTitle("Icon Demo");
+    }
+
+    @Test
+    public void testIconFromIconSet() {
+        IconElement status = IconElement.getById(page, "status-icon");
+        status.assertVisible();
+        status.assertIcon("vaadin:clock");
+        assertEquals("vaadin:clock", status.getIconName());
+        status.assertSrc(null);
+        assertNull(status.getSrc());
+
+        IconElement.getById(page, "lumo-icon").assertIcon("lumo:user");
+    }
+
+    @Test
+    public void testAssertIconFollowsServerChange() {
+        IconElement status = IconElement.getByTestId(page, "status");
+        status.assertIcon("vaadin:clock");
+        ButtonElement.getByText(page, "Finish").click();
+        status.assertIcon("vaadin:check");
+    }
+
+    @Test
+    public void testAssertIconReportsBothNames() {
+        page.setDefaultTimeout(500);
+        AssertionError error = assertThrows(AssertionError.class,
+                () -> IconElement.getById(page, "status-icon").assertIcon("vaadin:check"));
+        assertTrue(error.getMessage().contains("vaadin:check")
+                && error.getMessage().contains("vaadin:clock"), error.getMessage());
+    }
+
+    @Test
+    public void testSvgIcon() {
+        IconElement svg = IconElement.getById(page, "svg-icon");
+        svg.assertSrc(IconView.SVG_SRC);
+        assertEquals(IconView.SVG_SRC, svg.getSrc());
+        svg.assertIcon(null);
+        assertNull(svg.getIconName());
+
+        ButtonElement.getByText(page, "Clear source").click();
+        svg.assertSrc(null);
+    }
+
+    @Test
+    public void testFontIconHasNeitherNameNorSource() {
+        IconElement font = IconElement.getById(page, "font-icon");
+        assertThat(font.getLocator()).hasAttribute("icon-class", "fa-solid fa-user");
+        font.assertIcon(null);
+        font.assertSrc(null);
+    }
+
+    @Test
+    public void testIconInsideComponent() {
+        ButtonElement.getByText(page, "Delete").find(IconElement.class).single()
+                .assertIcon("vaadin:trash");
+    }
+
+    @Test
+    public void testTypedQuery() {
+        find(page, IconElement.class).withAttribute("icon", "vaadin:trash").single().assertVisible();
+        find(page, IconElement.class).withAccessibleName("Overdue").single()
+                .assertIcon("vaadin:warning");
+        find(page, IconElement.class).withClassName("status").single().assertIcon("vaadin:clock");
+    }
+
+    @Test
+    public void testStyle() {
+        IconElement status = IconElement.getById(page, "status-icon");
+        status.assertCssClass("status");
+        assertEquals("rgb(255, 0, 0)", status.getComputedStyle("fill"));
+    }
+}

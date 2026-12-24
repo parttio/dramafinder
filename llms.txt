@@ -106,6 +106,7 @@ by category:
 - [EmailFieldElement](docs/specifications/EmailFieldElement.md)
 - [FormLayoutElement](docs/specifications/FormLayoutElement.md)
 - [GridElement](docs/specifications/GridElement.md)
+- [IconElement](docs/specifications/IconElement.md)
 - [IntegerFieldElement](docs/specifications/IntegerFieldElement.md)
 - [ListBoxElement](docs/specifications/ListBoxElement.md)
 - [LoginElement](docs/specifications/LoginElement.md)
