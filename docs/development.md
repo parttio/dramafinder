@@ -74,40 +74,32 @@ the repository guidelines (`AGENTS.md`) for the full conventions.
 
 ## Cutting a release
 
-Make sure the build passes locally and in the GitHub Actions verification
-build, then:
+Write the notes in `docs/release-notes/<version>.md` and merge them to `master`.
+Then, from the GitHub mobile app or the website, open **Actions > Release > Run
+workflow** on `master`:
+
+- `bump`: `patch` releases the version in `pom.xml` as it is (`2.2.7-SNAPSHOT`
+  gives `2.2.7`), `minor` gives `2.3.0` and `major` gives `3.0.0`.
+- `dry-run`: runs the whole build and the version changes, and pushes nothing.
+
+The workflow (`release.yml`) runs the tests, pushes the release commits and the
+tag, deploys to Maven Central, publishes the notes as the GitHub release, closes
+the version's milestone and opens the next one. If a job fails after the tag is
+pushed, use **Re-run failed jobs** rather than starting another release.
+
+From a laptop, this does the same: the pushed tag starts the publishing part
+(`release-build.yml`).
 
 ```bash
 mvn release:prepare release:clean
 ```
 
-The defaults are usually fine. `release:perform` is not needed: a GitHub Action
-builds and pushes the release to Maven Central. Vaadin Directory picks up new
-releases within about half an hour; if browser or Vaadin version support
-changed, adjust the metadata in the Directory UI.
+Vaadin Directory picks up new releases within about half an hour; if browser or
+Vaadin version support changed, adjust the metadata in the Directory UI.
 
-### GitHub release
-
-Write the notes in `docs/release-notes/<version>.md` before cutting the
-release. Once the tag is pushed, publish them as the GitHub release. Their links
-are relative (`../specifications/GridElement.md#headers`), which the
-documentation site resolves but a release page does not, so rewrite them to the
-site's URLs on the way:
-
-```bash
-V=2.2.4
-SITE=https://parttio.github.io/dramafinder
-sed -E \
-    -e "s#\]\(\.\./\.\./src/([^)#]+)\.md#](${SITE}/src/\1/#g" \
-    -e "s#\]\(\.\./(guide|specifications)/([^)#]+)\.md#](${SITE}/docs/\1/\2/#g" \
-    docs/release-notes/$V.md > /tmp/release-notes-$V.md
-gh release create dramafinder-$V --verify-tag --latest \
-    --title "DramaFinder $V" --notes-file /tmp/release-notes-$V.md
-```
-
-A page `docs/x/y.md` is served at `${SITE}/docs/x/y/`. A link to any other
-folder needs the same rewrite: add a rule for it, and open the release page to
-check the links.
+The release page needs absolute links, so `release-build.yml` rewrites the
+notes' relative links to the documentation site. A link to a folder other than
+`src`, `docs/guide` or `docs/specifications` needs a rule there.
 
 ### Tracking issues per release
 
@@ -121,14 +113,8 @@ gh issue list --state all --milestone "2.2.3"   # what the release contains
 ```
 
 Before cutting the release, check that every issue closed since the previous
-tag is in the milestone. Once the release is published, close the milestone and
-create the one for the next version:
-
-```bash
-gh api repos/parttio/dramafinder/milestones --jq '.[] | "\(.number) \(.title)"'
-gh api -X PATCH repos/parttio/dramafinder/milestones/<number> -f state=closed
-gh api repos/parttio/dramafinder/milestones -f title="2.2.4"
-```
+tag is in the milestone. Publishing the release closes the milestone and creates
+the one for the next patch version.
 
 `gh issue edit --milestone` only finds open milestones. To move an issue into
 the milestone of a release that is already out, pass the milestone's number to

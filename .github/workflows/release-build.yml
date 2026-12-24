@@ -1,14 +1,33 @@
 name: release and push to central
+
+# Publishes a tag: Maven Central first, then the GitHub release with the notes
+# from docs/release-notes/. Runs for a tag pushed from a laptop, and is called by
+# release.yml for a release cut from GitHub.
+
 on:
   push:
     tags:
       - '*'
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -24,3 +43,47 @@ jobs:
           CENTRAL_U: ${{ secrets.CENTRAL_USER }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_SECRET_KEY_PASSWORD }}
           MAVEN_GPG_KEY: ${{ secrets.OSSRH_GPG_SECRET_KEY }}
+
+  github-release:
+    if: startsWith(inputs.tag || github.ref_name, 'dramafinder-')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      # The notes link to other pages relatively, which the documentation site
+      # resolves but a release page does not: docs/x/y.md is served at
+      # $SITE/docs/x/y/. A link to any other folder needs a rule of its own.
+      - name: Publish the GitHub release
+        env:
+          SITE: https://parttio.github.io/dramafinder
+        run: |
+          version=${TAG#dramafinder-}
+          sed -E \
+              -e "s#\]\(\.\./\.\./src/([^)#]+)\.md#](${SITE}/src/\1/#g" \
+              -e "s#\]\(\.\./(guide|specifications)/([^)#]+)\.md#](${SITE}/docs/\1/\2/#g" \
+              "docs/release-notes/$version.md" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --latest \
+              --title "DramaFinder $version" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Close the milestone and open the next one
+        run: |
+          version=${TAG#dramafinder-}
+          next=${version%.*}.$((${version##*.} + 1))
+          milestones=repos/$GITHUB_REPOSITORY/milestones
+          number() {
+            gh api "$milestones?state=all&per_page=100" --paginate \
+                --jq ".[] | select(.title == \"$1\") | .number"
+          }
+          current=$(number "$version")
+          if [ -n "$current" ]; then
+            gh api -X PATCH "$milestones/$current" -f state=closed --silent
+          fi
+          if [ -z "$(number "$next")" ]; then
+            gh api "$milestones" -f title="$next" --silent
+          fi

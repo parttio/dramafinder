@@ -1,0 +1,114 @@
+name: Release
+
+# Cuts a release from the Actions tab or the GitHub mobile app:
+# Actions > Release > Run workflow. See docs/development.md, "Cutting a release".
+#
+# prepare: release:prepare builds and runs every test, commits the release and
+#          the next snapshot, and tags; master and the tag are pushed together,
+#          so a failure leaves nothing behind.
+# publish: release-build.yml sends the tag to Maven Central, then publishes the
+#          GitHub release. It is called from here because a tag pushed with
+#          GITHUB_TOKEN does not start a workflow. If it fails, use "Re-run
+#          failed jobs": the tag already exists, so do not start a new release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'From 2.2.7-SNAPSHOT: patch = 2.2.7, minor = 2.3.0, major = 3.0.0'
+        type: choice
+        options: [ patch, minor, major ]
+        default: patch
+      dry-run:
+        description: 'Dry run: build and test, but push and publish nothing'
+        type: boolean
+        default: false
+
+run-name: Release (${{ inputs.bump }}${{ inputs.dry-run && ', dry run' || '' }})
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Releases are cut from master
+        if: github.ref != 'refs/heads/master' && !inputs.dry-run
+        run: |
+          echo "::error::Run this workflow on master, not on ${GITHUB_REF_NAME}."
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Work out the version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          current=$(sed -n 's#^    <version>\(.*\)</version>$#\1#p' pom.xml)
+          if ! [[ $current =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)-SNAPSHOT$ ]]; then
+            echo "::error::Expected an x.y.z-SNAPSHOT version in pom.xml, found '$current'."
+            exit 1
+          fi
+          major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
+          case $BUMP in
+            minor) minor=$((minor + 1)) patch=0 ;;
+            major) major=$((major + 1)) minor=0 patch=0 ;;
+          esac
+          version=$major.$minor.$patch
+          next=$major.$minor.$((patch + 1))-SNAPSHOT
+          tag=dramafinder-$version
+          if [ -n "$(git tag --list "$tag")" ]; then
+            echo "::error::$tag already exists."
+            exit 1
+          fi
+          if [ ! -f "docs/release-notes/$version.md" ]; then
+            echo "::error::Write docs/release-notes/$version.md first."
+            exit 1
+          fi
+          {
+            echo "version=$version"
+            echo "next=$next"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+          echo "Releasing **$version**, then master moves to $next." >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+      - name: Build, commit and tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          NEXT: ${{ steps.version.outputs.next }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mvn -B release:prepare -DpushChanges=false \
+            -DreleaseVersion="$VERSION" -DdevelopmentVersion="$NEXT" -Dtag="$TAG"
+      - name: Push master and the tag
+        if: ${{ !inputs.dry-run }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: git push --atomic origin HEAD:refs/heads/master "refs/tags/$TAG"
+
+  publish:
+    if: ${{ !inputs.dry-run }}
+    needs: prepare
+    permissions:
+      contents: write
+      issues: write
+    uses: ./.github/workflows/release-build.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}
+    secrets: inherit
