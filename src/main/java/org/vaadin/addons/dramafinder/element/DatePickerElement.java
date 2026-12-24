@@ -68,7 +68,8 @@ public class DatePickerElement extends VaadinElement implements HasInputFieldEle
                   await calendar.updateComplete;
                   const cell = [...calendar.shadowRoot.querySelectorAll('[part~=date]')]
                     .find(c => c.date?.getTime() === date.getTime());
-                  if (cell) return cell.getAttribute('aria-label');
+                  // Since Vaadin 25.4 a button inside the cell carries the name.
+                  if (cell) return (cell.querySelector('[aria-label]') ?? cell).getAttribute('aria-label');
                 }
               }
               return null;
@@ -232,7 +233,7 @@ public class DatePickerElement extends VaadinElement implements HasInputFieldEle
      * @return {@code true} when the date is disabled
      */
     public boolean isDateDisabled(LocalDate date) {
-        return withCalendar(() -> "true".equals(showDate(date).getAttribute("aria-disabled")));
+        return withCalendar(() -> showDate(date).getAttribute("disabled") != null);
     }
 
     /**
@@ -243,7 +244,7 @@ public class DatePickerElement extends VaadinElement implements HasInputFieldEle
      */
     public void assertDateDisabled(LocalDate date) {
         withCalendar(() -> {
-            assertThat(showDate(date)).hasAttribute("aria-disabled", "true");
+            assertThat(showDate(date)).hasAttribute("disabled", "");
             return null;
         });
     }
@@ -256,7 +257,7 @@ public class DatePickerElement extends VaadinElement implements HasInputFieldEle
      */
     public void assertDateEnabled(LocalDate date) {
         withCalendar(() -> {
-            assertThat(showDate(date)).hasAttribute("aria-disabled", "false");
+            assertThat(showDate(date)).not().hasAttribute("disabled", "");
             return null;
         });
     }
@@ -325,7 +326,9 @@ public class DatePickerElement extends VaadinElement implements HasInputFieldEle
     /**
      * Scroll the open calendar to {@code date} and locate its cell. The cell has
      * no attribute holding its date, so it is found by the accessible name the
-     * component gives it, in the picker's language.
+     * component gives it, in the picker's language: its own up to Vaadin 25.3, the
+     * one of the button inside it since 25.4. The cell itself carries the
+     * {@code disabled} attribute and the part names in every version.
      */
     private Locator showDate(LocalDate date) {
         Object name = getLocator().evaluate(SHOW_DATE_SCRIPT,
