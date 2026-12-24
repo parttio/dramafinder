@@ -1,7 +1,5 @@
 package org.vaadin.addons.dramafinder.element;
 
-import java.lang.reflect.InvocationTargetException;
-
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import org.vaadin.addons.dramafinder.element.query.ElementQueries;
@@ -161,20 +159,8 @@ public class CustomFieldElement extends VaadinElement
      *                                  {@link PlaywrightElement}
      */
     public <T extends VaadinElement> T getField(Class<T> type, int index) {
-        PlaywrightElement annotation = type.getAnnotation(PlaywrightElement.class);
-        if (annotation == null) {
-            throw new IllegalArgumentException(
-                    type.getSimpleName() + " is not annotated with @PlaywrightElement");
-        }
-        Locator field = getLocator().locator("> " + annotation.value()).nth(index);
-        try {
-            return type.getConstructor(Locator.class).newInstance(field);
-        } catch (InvocationTargetException e) {
-            throw new IllegalArgumentException(
-                    "Cannot instantiate " + type.getSimpleName(), e.getCause());
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalArgumentException("Cannot instantiate " + type.getSimpleName(), e);
-        }
+        Locator field = getLocator().locator("> " + ElementFactory.tagOf(type)).nth(index);
+        return ElementFactory.create(type, field);
     }
 
     // ── Own slots ──────────────────────────────────────────────────────

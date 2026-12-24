@@ -1,7 +1,5 @@
 package org.vaadin.addons.dramafinder.element;
 
-import java.lang.reflect.InvocationTargetException;
-
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import org.vaadin.addons.dramafinder.element.query.ComponentQuery;
@@ -168,7 +166,7 @@ public class VirtualListElement extends VaadinElement
      * @return the first matching component inside the item
      */
     public <T extends VaadinElement> T getItemComponent(int index, Class<T> type) {
-        return createComponent(getItemByIndex(index), type);
+        return ElementFactory.firstIn(getItemByIndex(index), type);
     }
 
     /**
@@ -183,7 +181,7 @@ public class VirtualListElement extends VaadinElement
      * @return the first matching component inside the item
      */
     public <T extends VaadinElement> T getItemComponentByText(String text, Class<T> type) {
-        return createComponent(getItemByText(text), type);
+        return ElementFactory.firstIn(getItemByText(text), type);
     }
 
     /**
@@ -197,7 +195,7 @@ public class VirtualListElement extends VaadinElement
      * @return the first matching component
      */
     public <T extends VaadinElement> T getComponent(Class<T> type) {
-        return createComponent(locator, type);
+        return ElementFactory.firstIn(locator, type);
     }
 
     // ── Actions ─────────────────────────────────────────────────────────
@@ -298,30 +296,6 @@ public class VirtualListElement extends VaadinElement
      */
     public void assertEmpty() {
         assertRowCount(0);
-    }
-
-    // ── Internal ────────────────────────────────────────────────────────
-
-    /**
-     * Locate a component by its {@link PlaywrightElement} tag inside the
-     * given parent and instantiate the element wrapper.
-     */
-    private <T extends VaadinElement> T createComponent(Locator parent, Class<T> type) {
-        PlaywrightElement annotation = type.getAnnotation(PlaywrightElement.class);
-        if (annotation == null) {
-            throw new IllegalArgumentException(
-                    type.getSimpleName() + " is not annotated with @PlaywrightElement");
-        }
-        Locator componentLocator = parent.locator(annotation.value()).first();
-        try {
-            return type.getConstructor(Locator.class).newInstance(componentLocator);
-        } catch (InvocationTargetException e) {
-            throw new IllegalArgumentException(
-                    "Cannot instantiate " + type.getSimpleName(), e.getCause());
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalArgumentException(
-                    "Cannot instantiate " + type.getSimpleName(), e);
-        }
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────
