@@ -1,6 +1,5 @@
 package org.vaadin.addons.dramafinder.element;
 
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -477,7 +476,7 @@ public class MultiSelectComboBoxElement extends VaadinElement
      * @return the first matching component inside the item
      */
     public <T extends VaadinElement> T getOverlayItemComponent(String itemText, Class<T> type) {
-        return createComponent(getOverlayItem(itemText), type);
+        return ElementFactory.firstIn(getOverlayItem(itemText), type);
     }
 
     /**
@@ -493,7 +492,7 @@ public class MultiSelectComboBoxElement extends VaadinElement
      */
     public <T extends VaadinElement> T getOverlayItemComponent(int index, Class<T> type) {
         Locator item = getLocator().locator(FIELD_ITEM_TAG_NAME + ":not([hidden])").nth(index);
-        return createComponent(item, type);
+        return ElementFactory.firstIn(item, type);
     }
 
     // ── Static factories ───────────────────────────────────────────────
@@ -591,24 +590,6 @@ public class MultiSelectComboBoxElement extends VaadinElement
     private Locator getOverlayItem(String label) {
         return ItemLocator.byExactText(getLocator(),
                 FIELD_ITEM_TAG_NAME + ":not([hidden])", label);
-    }
-
-    private <T extends VaadinElement> T createComponent(Locator parent, Class<T> type) {
-        PlaywrightElement annotation = type.getAnnotation(PlaywrightElement.class);
-        if (annotation == null) {
-            throw new IllegalArgumentException(
-                    type.getSimpleName() + " is not annotated with @PlaywrightElement");
-        }
-        Locator componentLocator = parent.locator(annotation.value()).first();
-        try {
-            return type.getConstructor(Locator.class).newInstance(componentLocator);
-        } catch (InvocationTargetException e) {
-            throw new IllegalArgumentException(
-                    "Cannot instantiate " + type.getSimpleName(), e.getCause());
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalArgumentException(
-                    "Cannot instantiate " + type.getSimpleName(), e);
-        }
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────
