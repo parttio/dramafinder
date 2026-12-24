@@ -86,8 +86,8 @@ NAV = [
             "Dialog", "ConfirmDialog", "Notification", "Popover", "Tooltip",
             "ProgressBar", "Login")},
         {"Layout": components(
-            "AppLayout", "FormLayout", "SplitLayout", "Accordion", "Details",
-            "Card")},
+            "AppLayout", "FormLayout", "SplitLayout", "MasterDetailLayout",
+            "Accordion", "Details", "Card")},
         {"Navigation": components(
             "Tabs", "TabSheet", "SideNavigation", "Breadcrumbs")},
         {"Data": components("Grid", "TreeGrid", "VirtualList")},

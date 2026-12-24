@@ -44,6 +44,7 @@ import org.vaadin.addons.dramafinder.element.ListBoxElement;
 import org.vaadin.addons.dramafinder.element.LoginFormElement;
 import org.vaadin.addons.dramafinder.element.LoginOverlayElement;
 import org.vaadin.addons.dramafinder.element.MarkdownElement;
+import org.vaadin.addons.dramafinder.element.MasterDetailLayoutElement;
 import org.vaadin.addons.dramafinder.element.MenuBarElement;
 import org.vaadin.addons.dramafinder.element.MenuElement;
 import org.vaadin.addons.dramafinder.element.MenuItemElement;
@@ -135,7 +136,7 @@ public final class ViewOutline {
             DialogElement.class, EmailFieldElement.class, FormLayoutElement.class,
             GridElement.class, IntegerFieldElement.class, ListBoxElement.class,
             LoginFormElement.class, LoginOverlayElement.class, MarkdownElement.class,
-            MenuBarElement.class, MenuElement.class, MenuItemElement.class,
+            MasterDetailLayoutElement.class, MenuBarElement.class, MenuElement.class, MenuItemElement.class,
             MessageInputElement.class, MessageListElement.class,
             MultiSelectComboBoxElement.class, NotificationElement.class,
             NumberFieldElement.class, PasswordFieldElement.class, PopoverElement.class,
