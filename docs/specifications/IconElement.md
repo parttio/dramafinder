@@ -17,7 +17,7 @@ An icon usually sits inside another component, so search from there:
 
 ```java
 ButtonElement delete = ButtonElement.getByText(page, "Delete");
-delete.find(IconElement.class).single().assertIcon("vaadin:trash");
+delete.find(IconElement.class).single().assertIcon(VaadinIcon.TRASH);
 ```
 
 A standalone icon is found by id, test id or the typed query:
@@ -43,15 +43,20 @@ Button finish = new Button("Finish", e -> status.setIcon(VaadinIcon.CHECK));
 ```java
 // Test
 IconElement status = IconElement.getById(page, "status-icon");
-status.assertIcon("vaadin:clock");
+status.assertIcon(VaadinIcon.CLOCK);
 ButtonElement.getByText(page, "Finish").click();
-status.assertIcon("vaadin:check");   // retries until the icon changes
+status.assertIcon(VaadinIcon.CHECK);   // retries until the icon changes
 
 String name = status.getIconName();  // "vaadin:check"
 ```
 
-The name includes the icon set: `VaadinIcon.ANGLE_DOWN` is
-`vaadin:angle-down`, and `new Icon("lumo", "user")` is `lumo:user`.
+`assertIcon` takes a `VaadinIcon` or a `LumoIcon` constant. For a custom icon
+set, pass the full name instead, icon set included:
+
+```java
+status.assertIcon(LumoIcon.USER);
+status.assertIcon("my-icons:logo");
+```
 
 ## SVG source
 
@@ -65,7 +70,7 @@ logo.setId("logo");
 // Test
 IconElement logo = IconElement.getById(page, "logo");
 logo.assertSrc("icons/logo.svg");
-logo.assertIcon(null);        // not from an icon set
+logo.assertNoIconName();      // not from an icon set
 String src = logo.getSrc();
 ```
 
@@ -81,8 +86,10 @@ status.getComputedStyle("fill");   // the color set with Icon.setColor(..)
 
 ## Pitfalls
 
-- **The icon set is part of the name.** `assertIcon("check")` fails for
-  `VaadinIcon.CHECK`; use `assertIcon("vaadin:check")`.
+- **The icon set is part of the string name.** `assertIcon("check")` fails for
+  `VaadinIcon.CHECK`; pass the constant, or `"vaadin:check"`.
+- **Another enum fails at run time**, with an `IllegalArgumentException`: the
+  parameter is an `Enum<?>`, so that DramaFinder needs no Vaadin dependency.
 - **`assertIcon` checks the requested name, not the drawing.** An unknown name
   renders an empty icon and still passes.
 - **A font icon has neither a name nor a source.** Assert its attributes

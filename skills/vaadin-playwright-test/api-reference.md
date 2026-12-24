@@ -1670,7 +1670,9 @@ PlaywrightElement for `<vaadin-icon>`.
 **Methods:**
 
 - `String getIconName()` — Get the name of the icon, with its icon set: `vaadin:check` for `VaadinIcon.CHECK`.
+- `void assertIcon(Enum<?> icon)`
 - `void assertIcon(String iconName)` — Assert the name of the icon, retrying until the timeout.
+- `void assertNoIconName()` — Assert that the icon does not come from an icon set (an SVG source or a font icon), retrying until the timeout.
 - `String getSrc()` — Get the source of a standalone SVG icon, as set on the component: a URL or a `data:image/svg+xml` string.
 - `void assertSrc(String src)` — Assert the source of a standalone SVG icon, retrying until the timeout.
 

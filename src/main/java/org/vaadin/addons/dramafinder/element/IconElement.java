@@ -1,5 +1,7 @@
 package org.vaadin.addons.dramafinder.element;
 
+import java.util.Locale;
+
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import org.vaadin.addons.dramafinder.element.query.ComponentQuery;
@@ -45,14 +47,40 @@ public class IconElement extends VaadinElement implements HasStyleElement,
     }
 
     /**
-     * Assert the name of the icon, retrying until the timeout.
+     * Assert that the icon is the given {@code VaadinIcon} or {@code LumoIcon},
+     * e.g. {@code assertIcon(VaadinIcon.CHECK)}, retrying until the timeout.
+     * For any other icon set, use {@link #assertIcon(String)}.
+     *
+     * @param icon a constant of Flow's {@code VaadinIcon} or {@code LumoIcon};
+     *             not {@code null}
+     * @throws IllegalArgumentException if {@code icon} belongs to another enum
+     */
+    // Enum<?> rather than VaadinIcon: with a Vaadin type in an overload, no call to
+    // assertIcon, not even with a String, compiles in a test project without Flow.
+    public void assertIcon(Enum<?> icon) {
+        assertIcon(toIconName(icon));
+    }
+
+    /**
+     * Assert the name of the icon, retrying until the timeout. A fallback for
+     * custom icon sets: prefer {@link #assertIcon(Enum)} for the Vaadin and
+     * Lumo icons.
      *
      * @param iconName the full name including the icon set, e.g.
-     *                 {@code vaadin:check}, or {@code null} to assert that the
-     *                 icon does not come from an icon set
+     *                 {@code my-icons:logo}, or {@code null} to assert that the
+     *                 icon does not come from an icon set, as
+     *                 {@link #assertNoIconName()} does
      */
     public void assertIcon(String iconName) {
         assertEventually(getLocator().page(), "Icon name", this::getIconName, iconName);
+    }
+
+    /**
+     * Assert that the icon does not come from an icon set (an SVG source or a
+     * font icon), retrying until the timeout.
+     */
+    public void assertNoIconName() {
+        assertIcon((String) null);
     }
 
     /**
@@ -74,6 +102,18 @@ public class IconElement extends VaadinElement implements HasStyleElement,
      */
     public void assertSrc(String src) {
         assertEventually(getLocator().page(), "Icon src", this::getSrc, src);
+    }
+
+    /** The name Flow gives the icon of a {@code VaadinIcon} or {@code LumoIcon} constant. */
+    static String toIconName(Enum<?> icon) {
+        String iconSet = switch (icon.getDeclaringClass().getName()) {
+            case "com.vaadin.flow.component.icon.VaadinIcon" -> "vaadin";
+            case "com.vaadin.flow.theme.lumo.LumoIcon" -> "lumo";
+            default -> throw new IllegalArgumentException("Not a VaadinIcon or LumoIcon: "
+                    + icon.getDeclaringClass().getName() + "." + icon.name()
+                    + ". Use assertIcon(String) with the full icon name.");
+        };
+        return iconSet + ":" + icon.name().toLowerCase(Locale.ENGLISH).replace('_', '-');
     }
 
     private static String emptyToNull(String value) {

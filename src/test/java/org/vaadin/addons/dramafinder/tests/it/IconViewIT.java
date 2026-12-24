@@ -1,5 +1,7 @@
 package org.vaadin.addons.dramafinder.tests.it;
 
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.theme.lumo.LumoIcon;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -32,27 +34,28 @@ public class IconViewIT extends SpringPlaywrightIT {
     public void testIconFromIconSet() {
         IconElement status = IconElement.getById(page, "status-icon");
         status.assertVisible();
+        status.assertIcon(VaadinIcon.CLOCK);
         status.assertIcon("vaadin:clock");
         assertEquals("vaadin:clock", status.getIconName());
         status.assertSrc(null);
         assertNull(status.getSrc());
 
-        IconElement.getById(page, "lumo-icon").assertIcon("lumo:user");
+        IconElement.getById(page, "lumo-icon").assertIcon(LumoIcon.USER);
     }
 
     @Test
     public void testAssertIconFollowsServerChange() {
         IconElement status = IconElement.getByTestId(page, "status");
-        status.assertIcon("vaadin:clock");
+        status.assertIcon(VaadinIcon.CLOCK);
         ButtonElement.getByText(page, "Finish").click();
-        status.assertIcon("vaadin:check");
+        status.assertIcon(VaadinIcon.CHECK);
     }
 
     @Test
     public void testAssertIconReportsBothNames() {
         page.setDefaultTimeout(500);
         AssertionError error = assertThrows(AssertionError.class,
-                () -> IconElement.getById(page, "status-icon").assertIcon("vaadin:check"));
+                () -> IconElement.getById(page, "status-icon").assertIcon(VaadinIcon.CHECK));
         assertTrue(error.getMessage().contains("vaadin:check")
                 && error.getMessage().contains("vaadin:clock"), error.getMessage());
     }
@@ -62,7 +65,7 @@ public class IconViewIT extends SpringPlaywrightIT {
         IconElement svg = IconElement.getById(page, "svg-icon");
         svg.assertSrc(IconView.SVG_SRC);
         assertEquals(IconView.SVG_SRC, svg.getSrc());
-        svg.assertIcon(null);
+        svg.assertNoIconName();
         assertNull(svg.getIconName());
 
         ButtonElement.getByText(page, "Clear source").click();
@@ -73,22 +76,22 @@ public class IconViewIT extends SpringPlaywrightIT {
     public void testFontIconHasNeitherNameNorSource() {
         IconElement font = IconElement.getById(page, "font-icon");
         assertThat(font.getLocator()).hasAttribute("icon-class", "fa-solid fa-user");
-        font.assertIcon(null);
+        font.assertNoIconName();
         font.assertSrc(null);
     }
 
     @Test
     public void testIconInsideComponent() {
         ButtonElement.getByText(page, "Delete").find(IconElement.class).single()
-                .assertIcon("vaadin:trash");
+                .assertIcon(VaadinIcon.TRASH);
     }
 
     @Test
     public void testTypedQuery() {
         find(page, IconElement.class).withAttribute("icon", "vaadin:trash").single().assertVisible();
         find(page, IconElement.class).withAccessibleName("Overdue").single()
-                .assertIcon("vaadin:warning");
-        find(page, IconElement.class).withClassName("status").single().assertIcon("vaadin:clock");
+                .assertIcon(VaadinIcon.WARNING);
+        find(page, IconElement.class).withClassName("status").single().assertIcon(VaadinIcon.CLOCK);
     }
 
     @Test
