@@ -9,6 +9,7 @@ import com.microsoft.playwright.Page;
 import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.FieldQuery;
 import org.vaadin.addons.dramafinder.element.query.Findable;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasEnabledElement;
 import org.vaadin.addons.dramafinder.element.shared.HasHelperElement;
 import org.vaadin.addons.dramafinder.element.shared.HasLabelElement;
@@ -33,7 +34,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @PlaywrightElement(CheckboxGroupElement.FIELD_TAG_NAME)
 public class CheckboxGroupElement extends VaadinElement
-        implements HasLabelElement, HasHelperElement, HasValidationPropertiesElement,
+        implements HasLabelElement, HasAccessibleDescriptionElement, HasHelperElement, HasValidationPropertiesElement,
         HasEnabledElement, HasThemeElement, HasStyleElement, HasTooltipElement,
         Findable<FieldQuery<CheckboxGroupElement>> {
 

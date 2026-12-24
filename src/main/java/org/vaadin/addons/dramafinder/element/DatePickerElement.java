@@ -2,13 +2,19 @@ package org.vaadin.addons.dramafinder.element;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
 import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.query.InputFieldQuery;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
 import org.vaadin.addons.dramafinder.element.shared.HasClearButtonElement;
 import org.vaadin.addons.dramafinder.element.shared.HasEnabledElement;
@@ -28,15 +34,46 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  * <p>
  * Adds convenience methods for {@link LocalDate} values and lookup by label.
  * {@link #setValue(String)} types into the input as a user does, so text the
- * picker cannot parse goes down the real bad-input path.
+ * picker cannot parse goes down the real bad-input path. The state of a single
+ * date (disabled, part names) is read from the calendar, which is opened for
+ * the read when it is closed.
  */
 @PlaywrightElement(DatePickerElement.FIELD_TAG_NAME)
 public class DatePickerElement extends VaadinElement implements HasInputFieldElement, HasValidationPropertiesElement,
         HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement,
+        HasAccessibleDescriptionElement,
         HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement,
         Findable<InputFieldQuery<DatePickerElement>> {
 
     public static final String FIELD_TAG_NAME = "vaadin-date-picker";
+
+    /**
+     * Scroll the open calendar to a date and return the accessible name of its
+     * cell, once the calendar has rendered it and the picker's date metadata
+     * provider, if any (Vaadin 25.3+), has answered for its month; {@code null}
+     * after ten seconds.
+     */
+    private static final String SHOW_DATE_SCRIPT = """
+            async (el, [year, month, day]) => {
+              const date = new Date(year, month - 1, day);
+              const content = el._overlayContent;
+              const metadata = el._dateMetadataController;
+              content.scrollToDate(date);
+              metadata?.ensureRangeLoaded(date, date);
+              const end = performance.now() + 10000;
+              while (performance.now() < end) {
+                await new Promise(requestAnimationFrame);
+                if (metadata?.isMonthPending(date)) continue;
+                for (const calendar of content.querySelectorAll('vaadin-month-calendar')) {
+                  await calendar.updateComplete;
+                  const cell = [...calendar.shadowRoot.querySelectorAll('[part~=date]')]
+                    .find(c => c.date?.getTime() === date.getTime());
+                  if (cell) return cell.getAttribute('aria-label');
+                }
+              }
+              return null;
+            }
+            """;
 
     /**
      * Create a new {@code DatePickerElement}.
@@ -130,6 +167,177 @@ public class DatePickerElement extends VaadinElement implements HasInputFieldEle
     }
 
 
+    // ── Calendar ───────────────────────────────────────────────────────
+
+    /** Open the calendar. */
+    public void open() {
+        setProperty("opened", true);
+    }
+
+    /** Close the calendar. */
+    public void close() {
+        setProperty("opened", false);
+    }
+
+    /**
+     * Whether the calendar is currently open. Read without waiting.
+     *
+     * @return {@code true} when the calendar is open
+     */
+    public boolean isOpened() {
+        return Boolean.TRUE.equals(getProperty("opened"));
+    }
+
+    /** Assert that the calendar is open. */
+    public void assertOpened() {
+        assertThat(getLocator()).hasAttribute("opened", "");
+    }
+
+    /** Assert that the calendar is closed. */
+    public void assertClosed() {
+        assertThat(getLocator()).not().hasAttribute("opened", "");
+    }
+
+    /**
+     * Locator for the calendar, the {@code role="dialog"} element. It exists only
+     * once the calendar has been opened.
+     */
+    public Locator getDialogLocator() {
+        return getLocator().getByRole(AriaRole.DIALOG, new Locator.GetByRoleOptions().setIncludeHidden(true));
+    }
+
+    /**
+     * Assert the accessible name of the calendar dialog, {@code "Calendar"} unless
+     * {@code DatePickerI18n.setDialogAccessibleName(..)} changes it (Vaadin 25.3+).
+     * Opens the calendar for the check when it is closed, then closes it again.
+     *
+     * @param name the expected accessible name, or {@code null} to assert that there is none
+     */
+    public void assertDialogAccessibleName(String name) {
+        withCalendar(() -> {
+            assertThat(getDialogLocator()).hasAccessibleName(Objects.requireNonNullElse(name, ""));
+            return null;
+        });
+    }
+
+    /**
+     * Whether the user cannot select a date: it is outside min and max, or
+     * disabled by {@code setDisabledDates(..)}, {@code setDisabledWeekdays(..)} or
+     * a date metadata provider (Vaadin 25.3+), whose answer is waited for.
+     * <p>
+     * Opens the calendar for the read when it is closed, then closes it again;
+     * an open calendar stays open, scrolled to the date.
+     *
+     * @param date the date to check
+     * @return {@code true} when the date is disabled
+     */
+    public boolean isDateDisabled(LocalDate date) {
+        return withCalendar(() -> "true".equals(showDate(date).getAttribute("aria-disabled")));
+    }
+
+    /**
+     * Assert that the user cannot select a date, retrying until the timeout. See
+     * {@link #isDateDisabled(LocalDate)}.
+     *
+     * @param date the date to check
+     */
+    public void assertDateDisabled(LocalDate date) {
+        withCalendar(() -> {
+            assertThat(showDate(date)).hasAttribute("aria-disabled", "true");
+            return null;
+        });
+    }
+
+    /**
+     * Assert that the user can select a date, retrying until the timeout. See
+     * {@link #isDateDisabled(LocalDate)}.
+     *
+     * @param date the date to check
+     */
+    public void assertDateEnabled(LocalDate date) {
+        withCalendar(() -> {
+            assertThat(showDate(date)).hasAttribute("aria-disabled", "false");
+            return null;
+        });
+    }
+
+    /**
+     * Get the part names of a date's cell: the component's own ({@code date},
+     * {@code today}, {@code selected}, {@code disabled}, {@code past}, ...) and
+     * those a date metadata provider adds (Vaadin 25.3+).
+     * <p>
+     * Opens the calendar for the read when it is closed, then closes it again.
+     *
+     * @param date the date to read
+     * @return the part names, in the order of the {@code part} attribute
+     */
+    public List<String> getDateParts(LocalDate date) {
+        return withCalendar(() -> List.of(showDate(date).getAttribute("part").trim().split("\\s+")));
+    }
+
+    /**
+     * Assert that a date's cell has a part name, among any others, retrying until
+     * the timeout. See {@link #getDateParts(LocalDate)}.
+     *
+     * @param date the date to check
+     * @param part one part name, e.g. {@code holiday}
+     */
+    public void assertDateHasPart(LocalDate date, String part) {
+        withCalendar(() -> {
+            assertThat(showDate(date)).hasAttribute("part", wholeToken(part));
+            return null;
+        });
+    }
+
+    /**
+     * Assert that a date's cell does not have a part name, retrying until the
+     * timeout. See {@link #getDateParts(LocalDate)}.
+     *
+     * @param date the date to check
+     * @param part one part name, e.g. {@code holiday}
+     */
+    public void assertDateHasNoPart(LocalDate date, String part) {
+        withCalendar(() -> {
+            assertThat(showDate(date)).not().hasAttribute("part", wholeToken(part));
+            return null;
+        });
+    }
+
+    private static Pattern wholeToken(String part) {
+        // Escaped by hand: Playwright runs the pattern in JavaScript, which has no \\Q quoting.
+        return Pattern.compile("(^|\\s)" + part.replaceAll("[^\\w-]", "\\\\$0") + "(\\s|$)");
+    }
+
+    /** Run {@code read} with the calendar open, and leave it as it was found. */
+    private <T> T withCalendar(Supplier<T> read) {
+        boolean opened = isOpened();
+        if (!opened) {
+            open();
+        }
+        assertThat(getDialogLocator()).isVisible();
+        T result = read.get();
+        if (!opened) {
+            close();
+        }
+        return result;
+    }
+
+    /**
+     * Scroll the open calendar to {@code date} and locate its cell. The cell has
+     * no attribute holding its date, so it is found by the accessible name the
+     * component gives it, in the picker's language.
+     */
+    private Locator showDate(LocalDate date) {
+        Object name = getLocator().evaluate(SHOW_DATE_SCRIPT,
+                List.of(date.getYear(), date.getMonthValue(), date.getDayOfMonth()));
+        if (name == null) {
+            throw new IllegalStateException("The calendar did not show " + date + " within 10 seconds");
+        }
+        // Every month but the focused date's is aria-hidden.
+        return getDialogLocator().getByRole(AriaRole.GRIDCELL, new Locator.GetByRoleOptions()
+                .setName((String) name).setExact(true).setIncludeHidden(true));
+    }
+
     /**
      * Get the {@code DatePickerElement} whose visible label is exactly {@code label}, searching the entire page.
      * <p>
@@ -198,6 +406,12 @@ public class DatePickerElement extends VaadinElement implements HasInputFieldEle
      */
     public static DatePickerElement getByLabelContaining(Locator locator, String text) {
         return new DatePickerElement(ElementQueries.find(locator, DatePickerElement.class).withLabelContaining(text).getLocator());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────

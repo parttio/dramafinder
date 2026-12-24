@@ -6,6 +6,7 @@ import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.FieldQuery;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
 import org.vaadin.addons.dramafinder.element.shared.HasCheckedElement;
 import org.vaadin.addons.dramafinder.element.shared.HasEnabledElement;
@@ -26,7 +27,8 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @PlaywrightElement(CheckboxElement.FIELD_TAG_NAME)
 public class CheckboxElement extends VaadinElement
-        implements FocusableElement, HasAriaLabelElement, HasCheckedElement, HasEnabledElement,
+        implements FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasCheckedElement,
+        HasEnabledElement,
         HasHelperElement, HasStyleElement, HasLabelElement, HasValidationPropertiesElement,
         Findable<FieldQuery<CheckboxElement>> {
 
@@ -153,6 +155,12 @@ public class CheckboxElement extends VaadinElement
      */
     public static CheckboxElement getByLabelContaining(Locator locator, String text) {
         return new CheckboxElement(ElementQueries.find(locator, CheckboxElement.class).withLabelContaining(text).getLocator());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────

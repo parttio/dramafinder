@@ -252,4 +252,15 @@ public class TextFieldViewIT extends SpringPlaywrightIT {
         textfieldWithLabel.assertVisible();
         textfieldWithLabel.assertTooltipHasText("Tooltip for textfield");
     }
+
+    @Test
+    public void testInputMode() {
+        TextFieldElement postalCode = TextFieldElement.getByLabel(page, "Postal code");
+        postalCode.assertInputMode("numeric");
+        assertEquals("numeric", postalCode.getInputMode());
+
+        TextFieldElement plain = TextFieldElement.getByLabel(page, "Textfield");
+        plain.assertInputMode(null);
+        assertNull(plain.getInputMode());
+    }
 }

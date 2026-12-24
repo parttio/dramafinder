@@ -2,6 +2,7 @@ package org.vaadin.addons.dramafinder.tests.testuis;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.datepicker.DateMetadata;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.datepicker.DatePickerVariant;
 import com.vaadin.flow.component.html.H2;
@@ -12,7 +13,9 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.List;
 
 @PageTitle("DatePicker Demo")
 @Route(value = "date-picker", layout = MainLayout.class)
@@ -25,6 +28,33 @@ public class DatePickerView extends Main {
         createAriaLabelledByExample();
         createEnabledDisabledExample();
         createTypedTextExample();
+        createDateMetadataExample();
+    }
+
+    private void createDateMetadataExample() {
+        DatePicker delivery = new DatePicker("Delivery date");
+        delivery.setInitialPosition(LocalDate.of(2026, 3, 1));
+        delivery.setI18n(new DatePicker.DatePickerI18n().setDialogAccessibleName("Delivery calendar"));
+        delivery.setDateMetadataProvider(range -> {
+            // A slow answer: a read must not take the date for enabled meanwhile
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return range.start().datesUntil(range.end().plusDays(1))
+                    .filter(date -> date.getDayOfMonth() == 10 || date.getDayOfMonth() == 11)
+                    .map(date -> new DateMetadata(date, date.getDayOfMonth() == 10, "holiday"))
+                    .toList();
+        });
+        Span changes = new Span("no change");
+        changes.setId("delivery-changes");
+        delivery.addValueChangeListener(e -> changes.setText("changed"));
+
+        DatePicker weekdays = new DatePicker("Weekday date");
+        weekdays.setDisabledWeekdays(List.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY));
+        weekdays.setDisabledDates(List.of(LocalDate.of(2026, 3, 4)));
+        addExample("Disabled dates and date parts", new HorizontalLayout(delivery, changes, weekdays));
     }
 
     private void createTypedTextExample() {

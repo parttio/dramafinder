@@ -8,6 +8,8 @@ import org.vaadin.addons.dramafinder.element.ContextMenuElement;
 import org.vaadin.addons.dramafinder.spring.SpringPlaywrightIT;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 public class ContextMenuViewIT extends SpringPlaywrightIT implements HasTestView {
@@ -92,5 +94,26 @@ public class ContextMenuViewIT extends SpringPlaywrightIT implements HasTestView
         ContextMenuElement.openOn(page.locator("#checkable-target"));
         contextMenu.assertItemChecked("Security alerts");
         assertThat(page.locator("#checkable-selection")).hasText("Project news, Security alerts");
+    }
+
+    @Test
+    public void canReadItemTooltips() {
+        ContextMenuElement contextMenu = new ContextMenuElement(page.locator(".file-context-menu"));
+        ContextMenuElement.openOn(page.locator("#file-target"));
+
+        contextMenu.assertItemTooltipHasText("Rename", "Change the name");
+        assertEquals("Change the name", contextMenu.getItemTooltipText("Rename"));
+        contextMenu.assertItemTooltipHasText("Open", null);
+        assertNull(contextMenu.getItemTooltipText("Open"));
+
+        contextMenu.hoverItem("Rename");
+        contextMenu.getTooltip().assertOpened();
+        contextMenu.getTooltip().assertText("Change the name");
+
+        ContextMenuElement shareMenu = contextMenu.openSubMenu("Share");
+        shareMenu.assertItemTooltipHasText("Copy link", "Copy to the clipboard");
+        shareMenu.hoverItem("Copy link");
+        shareMenu.getTooltip().assertOpened();
+        shareMenu.getTooltip().assertText("Copy to the clipboard");
     }
 }

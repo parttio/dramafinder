@@ -2,7 +2,7 @@
 
 `SplitLayoutElement` wraps `<vaadin-split-layout>` (Flow: `SplitLayout`). It
 gives a test the primary and secondary areas, the splitter handle, the
-orientation, and a way to drag the splitter like a user does.
+orientation, and ways to move the splitter as a user does, by mouse or keyboard.
 
 | | |
 |---|---|
@@ -109,6 +109,24 @@ position. The handle itself is available as `getHandleLocator()` (the
 assertThat(split.getHandleLocator()).isVisible();
 ```
 
+## Resizing with the keyboard
+
+From Vaadin 25.3 on, the splitter takes the focus and the arrow keys.
+`resizeWithKeyboard(steps)` focuses it and presses the arrow key `steps` times:
+positive steps move it right (down in a vertical layout), negative steps left
+(up). The component sets the step, 16 pixels in Vaadin 25.3:
+
+```java
+double before = split.getPrimaryLocator().boundingBox().width;
+split.resizeWithKeyboard(3);
+split.assertIsFocused();
+assertEquals(before + 48, split.getPrimaryLocator().boundingBox().width, 5);
+```
+
+`focus()`, `blur()`, `assertIsFocused()` and `assertIsNotFocused()` act on the
+splitter, available as `getSplitterLocator()`. Press any other key it supports
+there: `split.getSplitterLocator().press("Home")`.
+
 ## Theme variants and CSS classes
 
 ```java
@@ -131,10 +149,13 @@ split.assertCssClass("editor-split");
 - The drag lands where the browser lets it: the component clamps the splitter to
   the minimum and maximum sizes of the two areas, so a large delta may move it
   less than asked. Compare widths with a tolerance.
+- After `resizeWithKeyboard`, a drag-end listener on the server runs about 200 ms
+  after the last key. Check its effect with a retrying assertion.
 - Geometry is read without retrying. Give the page a fixed viewport
   (`page.setViewportSize(…)`) before measuring, so the layout's width does not
   depend on the window.
-- `getPrimaryLocator()`, `getSecondaryLocator()` and `getHandleLocator()` search
+- `getPrimaryLocator()`, `getSecondaryLocator()` and `getHandleLocator()` (but
+  not `getSplitterLocator()`) search
   the whole subtree. With a split layout nested inside another one, the outer
   element's locators also match the inner layout's areas and handle; target the
   inner layout directly instead (by id, or `split.find(SplitLayoutElement.class)`).

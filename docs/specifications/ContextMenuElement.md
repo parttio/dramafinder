@@ -141,6 +141,19 @@ ContextMenuElement.openOn(page.locator("#checkable-target"));
 contextMenu.assertItemChecked("Security alerts");
 ```
 
+## Item tooltips
+
+```java
+// View: contextMenu.addItem("Rename", listener).setTooltipText("Change the name");
+contextMenu.assertItemTooltipHasText("Rename", "Change the name");   // no hover needed
+contextMenu.assertItemTooltipHasText("Open", null);                  // no tooltip
+
+contextMenu.hoverItem("Rename");
+contextMenu.getTooltip().assertOpened();
+```
+
+All items, those of sub-menus included, share the tooltip `getTooltip()` returns.
+
 ## The list box and CSS classes
 
 `getListBoxLocator()` returns the menu's `<vaadin-context-menu-list-box>`, for

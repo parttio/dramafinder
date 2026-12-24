@@ -37,7 +37,8 @@ public class MenuBarView extends Main {
         menuBar.addThemeVariants(MenuBarVariant.LUMO_CONTRAST);
 
         menuBar.addItem("View", listener);
-        menuBar.addItem("Edit", listener);
+        MenuItem edit = menuBar.addItem("Edit", listener);
+        edit.setTooltipText("Edit the document");
 
         MenuItem share = menuBar.addItem("Share");
         SubMenu shareSubMenu = share.getSubMenu();
@@ -53,7 +54,7 @@ public class MenuBarView extends Main {
         // aria-label differs from its text.
         MenuItem file = menuBar.addItem("File");
         SubMenu fileSubMenu = file.getSubMenu();
-        fileSubMenu.addItem("New", listener);
+        fileSubMenu.addItem("New", listener).setTooltipText("Create a document");
         MenuItem export = fileSubMenu.addItem("Export");
         export.getSubMenu().addItem("PDF", listener);
         export.getSubMenu().addItem("CSV", listener);

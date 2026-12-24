@@ -2,8 +2,8 @@
 
 `DatePickerElement` wraps `<vaadin-date-picker>` (Flow: `DatePicker`). It lets a
 test set a date either as a `LocalDate` or by typing text as a user does, assert
-the value in both forms, and check validation (min/max, bad input), helper,
-theme and the other field states.
+the value in both forms, check which dates the calendar disables, and check
+validation (min/max, bad input), helper, theme and the other field states.
 
 | | |
 |---|---|
@@ -143,6 +143,44 @@ vacation.setValue(today.plusDays(7));
 vacation.assertValid();
 ```
 
+## Disabled dates and date parts
+
+`assertDateDisabled` and `assertDateEnabled` tell whether the user can pick a
+date, whatever disables it: min and max, `setDisabledDates`,
+`setDisabledWeekdays` or a `DateMetadataProvider` (Vaadin 25.3+). The provider
+can also give a date part names, for styling:
+
+```java
+// View
+DatePicker delivery = new DatePicker("Delivery date");
+delivery.setDateMetadataProvider(DateMetadataProvider.perDate(date ->
+        holidays.contains(date) ? new DateMetadata(date, true, "holiday") : null));
+```
+
+```java
+// Test
+DatePickerElement delivery = find(page, DatePickerElement.class).withLabel("Delivery date").single();
+delivery.assertDateDisabled(LocalDate.of(2026, 12, 25));
+delivery.assertDateEnabled(LocalDate.of(2026, 12, 28));
+delivery.assertDateHasPart(LocalDate.of(2026, 12, 25), "holiday");
+delivery.assertDateHasNoPart(LocalDate.of(2026, 12, 28), "holiday");
+```
+
+These read the date's cell in the calendar, once the provider has answered for
+its month. They open a closed calendar and close it again; an open one stays
+open. `isDateDisabled(date)` and `getDateParts(date)` return the same state; the
+parts include the component's own, such as `today` and `selected`.
+
+## The calendar
+
+`open()`, `close()`, `isOpened()`, `assertOpened()` and `assertClosed()` drive
+the calendar, and `getDialogLocator()` is its `role="dialog"` element.
+
+```java
+// View: datePicker.setI18n(new DatePickerI18n().setDialogAccessibleName("Delivery calendar"));
+delivery.assertDialogAccessibleName("Delivery calendar");   // "Calendar" by default
+```
+
 ## Label, helper, tooltip, theme and focus
 
 ```java
@@ -199,8 +237,8 @@ The `aria-label`, enablement and focus are read on the inner input.
 - **`setValue(LocalDate)` skips parsing.** To test what the user types (and bad
   input), use `setValue(String)`.
 - **`assertValue(null)` is ambiguous.** Cast it: `assertValue((LocalDate) null)`.
-- **No open/close helpers.** The element does not drive the calendar overlay;
-  type the date instead.
+- **Reading a date moves the focus.** The date checks open and close the calendar
+  like a user, so the focus ends up in the field.
 
 ## See also
 

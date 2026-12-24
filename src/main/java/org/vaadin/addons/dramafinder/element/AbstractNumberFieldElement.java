@@ -2,6 +2,7 @@ package org.vaadin.addons.dramafinder.element;
 
 import com.microsoft.playwright.Locator;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAllowedCharPatternElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
 import org.vaadin.addons.dramafinder.element.shared.HasClearButtonElement;
@@ -27,7 +28,7 @@ public abstract class AbstractNumberFieldElement extends VaadinElement
         implements HasValidationPropertiesElement, HasInputFieldElement,
         HasPrefixElement, HasSuffixElement, HasClearButtonElement,
         HasPlaceholderElement, HasAllowedCharPatternElement, HasThemeElement,
-        FocusableElement, HasAriaLabelElement, HasEnabledElement, HasTooltipElement {
+        FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasTooltipElement {
 
     /**
      * Creates a new {@code AbstractNumberFieldElement}.
@@ -77,6 +78,12 @@ public abstract class AbstractNumberFieldElement extends VaadinElement
     public void clickDecreaseButton() {
         getLocator().locator("[part~='decrease-button']").click();
         waitAfterAction();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
     }
 
 }

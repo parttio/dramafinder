@@ -6,6 +6,7 @@ import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.FieldQuery;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasEnabledElement;
 import org.vaadin.addons.dramafinder.element.shared.HasHelperElement;
 import org.vaadin.addons.dramafinder.element.shared.HasLabelElement;
@@ -35,7 +36,8 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  */
 @PlaywrightElement(SliderElement.FIELD_TAG_NAME)
 public class SliderElement extends VaadinElement
-        implements HasLabelElement, HasHelperElement, HasEnabledElement, HasReadOnlyElement,
+        implements HasLabelElement, HasAccessibleDescriptionElement, HasHelperElement, HasEnabledElement,
+        HasReadOnlyElement,
         FocusableElement, HasThemeElement, HasStyleElement, HasTooltipElement,
         Findable<FieldQuery<SliderElement>> {
 
@@ -310,6 +312,12 @@ public class SliderElement extends VaadinElement
      */
     public static SliderElement getByLabelContaining(Locator locator, String text) {
         return new SliderElement(ElementQueries.find(locator, SliderElement.class).withLabelContaining(text).getLocator());
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────

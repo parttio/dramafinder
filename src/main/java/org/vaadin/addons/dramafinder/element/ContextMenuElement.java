@@ -10,6 +10,7 @@ import org.vaadin.addons.dramafinder.element.shared.HasStyleElement;
 import org.vaadin.addons.dramafinder.element.utils.ItemLocator;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventually;
 
 /**
  * PlaywrightElement for an open {@code <vaadin-context-menu>}.
@@ -163,6 +164,55 @@ public class ContextMenuElement extends VaadinElement implements HasStyleElement
         assertThat(getItemLocator(itemLabel))
                 .not()
                 .hasAttribute("menu-item-checked", "");
+    }
+
+    /**
+     * The tooltip of the context menu, which all its items share, those of
+     * sub-menus included.
+     * <p>
+     * It holds the text of the item last hovered or focused: call
+     * {@link #hoverItem(String)} first, then {@code assertOpened()} or
+     * {@code getPosition()}. {@link #getItemTooltipText(String)} needs no hover.
+     *
+     * @return the context menu's {@link TooltipElement}
+     */
+    public TooltipElement getTooltip() {
+        // Sub-menus nest inside the menu that owns the tooltip.
+        return new TooltipElement(getLocator().locator("xpath=ancestor-or-self::" + FIELD_TAG_NAME
+                + "[last()]/" + TooltipElement.FIELD_TAG_NAME));
+    }
+
+    /**
+     * Hover a menu item, which shows its tooltip and opens its submenu, if any.
+     *
+     * @param itemLabel visible label of the menu item
+     */
+    public void hoverItem(String itemLabel) {
+        getItemLocator(itemLabel).hover();
+        waitAfterAction();
+    }
+
+    /**
+     * The tooltip text set on a menu item, whether the tooltip is shown or not.
+     * Read without waiting.
+     *
+     * @param itemLabel visible label of the menu item
+     * @return the tooltip text, or {@code null} when the item has none
+     */
+    public String getItemTooltipText(String itemLabel) {
+        return MenuItemElement.tooltipTextOf(getItemLocator(itemLabel));
+    }
+
+    /**
+     * Assert the tooltip text set on a menu item, whether the tooltip is shown
+     * or not, retrying until the timeout.
+     *
+     * @param itemLabel visible label of the menu item
+     * @param text      the expected text, or {@code null} to assert that the item has no tooltip
+     */
+    public void assertItemTooltipHasText(String itemLabel, String text) {
+        assertEventually(getLocator().page(), "Tooltip of menu item \"" + itemLabel + "\"",
+                () -> getItemTooltipText(itemLabel), text);
     }
 
     /**

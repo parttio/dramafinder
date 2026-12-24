@@ -289,6 +289,23 @@ MenuElement share = find(page, MenuElement.class).single();
 share.getMenuItemElement("By email").click();
 ```
 
+## Item tooltips
+
+A menu bar has one tooltip for all its items, filled when an item is hovered or
+focused. `assertTooltipHasText` and `getTooltipText` read the text set on the
+item itself, so they need no hover:
+
+```java
+// View: edit.setTooltipText("Edit the document");
+MenuItemElement edit = menuBar.getMenuItemElement("Edit");
+edit.assertTooltipHasText("Edit the document");
+menuBar.getMenuItemElement("View").assertTooltipHasText(null);   // no tooltip
+
+// To check that it shows, hover the item first
+edit.getLocator().hover();
+edit.getTooltip().assertOpened();
+```
+
 ## Accessible name, theme and CSS classes
 
 All three wrappers implement `HasAriaLabelElement`, `HasThemeElement` and

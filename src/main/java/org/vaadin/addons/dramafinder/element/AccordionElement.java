@@ -8,6 +8,7 @@ import org.vaadin.addons.dramafinder.element.shared.HasStyleElement;
 import org.vaadin.addons.dramafinder.element.utils.IdLocator;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventually;
 
 /**
  * PlaywrightElement for {@code <vaadin-accordion>}.
@@ -105,6 +106,28 @@ public class AccordionElement extends VaadinElement implements HasStyleElement,
      */
     public AccordionPanelElement getOpenedPanel() {
         return AccordionPanelElement.getOpenedAccordionPanel(getLocator());
+    }
+
+    /**
+     * Get the heading level set on the accordion (Vaadin 25.3+), which its
+     * panels expose to assistive technology as {@code aria-level}.
+     *
+     * @return the heading level, or {@code null} if not set
+     */
+    public Integer getHeadingLevel() {
+        Object level = getProperty("headingLevel");
+        return level == null ? null : ((Number) level).intValue();
+    }
+
+    /**
+     * Assert the heading level set on the accordion, retrying until the timeout.
+     * {@link AccordionPanelElement#assertHeadingLevel(Integer)} checks what one
+     * panel exposes.
+     *
+     * @param level the expected heading level, or {@code null} to assert that none is set
+     */
+    public void assertHeadingLevel(Integer level) {
+        assertEventually(getLocator().page(), "Accordion heading level", this::getHeadingLevel, level);
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────

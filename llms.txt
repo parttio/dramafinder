@@ -189,6 +189,7 @@ Common behaviors are provided via interfaces in `element/shared/`:
 - `HasThemeElement` - theme variant assertions
 - `HasStyleElement` - CSS class names
 - `HasAriaLabelElement` - `aria-label`
+- `HasAccessibleDescriptionElement` - accessible description and `accessibleDescriptionRef`
 - `HasClearButtonElement` - clear button click
 - `HasPlaceholderElement` - placeholder text
 - `HasAllowedCharPatternElement` - `allowedCharPattern`

@@ -10,6 +10,7 @@ import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.DateTimePickerQuery;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
 import org.vaadin.addons.dramafinder.element.shared.HasClearButtonElement;
 import org.vaadin.addons.dramafinder.element.shared.HasEnabledElement;
@@ -37,6 +38,7 @@ import static java.time.format.DateTimeFormatter.ISO_LOCAL_DATE;
 @PlaywrightElement(DateTimePickerElement.FIELD_TAG_NAME)
 public class DateTimePickerElement extends VaadinElement implements HasInputFieldElement, HasValidationPropertiesElement,
         HasClearButtonElement, HasPlaceholderElement, HasThemeElement, FocusableElement, HasAriaLabelElement,
+        HasAccessibleDescriptionElement,
         HasEnabledElement, HasTooltipElement, HasLabelElement, HasHelperElement,
         Findable<DateTimePickerQuery<DateTimePickerElement>> {
 

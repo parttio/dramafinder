@@ -7,6 +7,7 @@ import com.microsoft.playwright.Page;
 import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.FieldQuery;
 import org.vaadin.addons.dramafinder.element.query.Findable;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasEnabledElement;
 import org.vaadin.addons.dramafinder.element.shared.HasHelperElement;
 import org.vaadin.addons.dramafinder.element.shared.HasLabelElement;
@@ -23,7 +24,8 @@ import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventua
  */
 @PlaywrightElement(RadioButtonGroupElement.FIELD_TAG_NAME)
 public class RadioButtonGroupElement extends VaadinElement
-        implements HasLabelElement, HasEnabledElement, HasHelperElement, HasValidationPropertiesElement,
+        implements HasLabelElement, HasAccessibleDescriptionElement, HasEnabledElement, HasHelperElement,
+        HasValidationPropertiesElement,
         Findable<FieldQuery<RadioButtonGroupElement>> {
 
     public static final String FIELD_TAG_NAME = "vaadin-radio-group";

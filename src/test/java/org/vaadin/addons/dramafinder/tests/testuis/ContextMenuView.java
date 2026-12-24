@@ -34,10 +34,11 @@ public class ContextMenuView extends Main {
         ContextMenu contextMenu = new ContextMenu(target);
         contextMenu.addClassName("file-context-menu");
         contextMenu.addItem("Open", e -> selection.setText("Open"));
-        contextMenu.addItem("Rename", e -> selection.setText("Rename"));
+        contextMenu.addItem("Rename", e -> selection.setText("Rename")).setTooltipText("Change the name");
         contextMenu.addItem("Delete", e -> selection.setText("Delete"));
         MenuItem share = contextMenu.addItem("Share");
-        share.getSubMenu().addItem("Copy link", e -> selection.setText("Copy link"));
+        share.getSubMenu().addItem("Copy link", e -> selection.setText("Copy link"))
+                .setTooltipText("Copy to the clipboard");
         share.getSubMenu().addItem("Send via email", e -> selection.setText("Send via email"));
 
         add(new H2("File context menu"), target, selection);

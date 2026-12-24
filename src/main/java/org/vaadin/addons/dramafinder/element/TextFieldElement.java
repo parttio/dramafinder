@@ -8,6 +8,7 @@ import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.query.InputFieldQuery;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
+import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAllowedCharPatternElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
 import org.vaadin.addons.dramafinder.element.shared.HasClearButtonElement;
@@ -31,13 +32,15 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 public class TextFieldElement extends VaadinElement
         implements HasValidationPropertiesElement, HasInputFieldElement,
         HasPrefixElement, HasSuffixElement, HasClearButtonElement, HasPlaceholderElement, HasAllowedCharPatternElement,
-        HasThemeElement, FocusableElement, HasAriaLabelElement, HasEnabledElement, HasReadOnlyElement, HasTooltipElement,
+        HasThemeElement, FocusableElement, HasAriaLabelElement, HasAccessibleDescriptionElement, HasEnabledElement,
+        HasReadOnlyElement, HasTooltipElement,
         Findable<InputFieldQuery<TextFieldElement>> {
 
     public static final String FIELD_TAG_NAME = "vaadin-text-field";
     public static final String MAXLENGTH_ATTRIBUTE = "maxlength";
     public static final String PATTERN_ATTRIBUTE = "pattern";
     public static final String MIN_LENGTH_ATTRIBUTE = "minLength";
+    public static final String INPUT_MODE_ATTRIBUTE = "inputmode";
 
     /**
      * Creates a new {@code TextFieldElement}
@@ -147,6 +150,28 @@ public class TextFieldElement extends VaadinElement
     }
 
     /**
+     * Get the input mode: which virtual keyboard a touch device shows (Vaadin 25.3+).
+     *
+     * @return the {@code inputmode} of the input, e.g. {@code numeric}, or {@code null} if not set
+     */
+    public String getInputMode() {
+        return getInputLocator().getAttribute(INPUT_MODE_ATTRIBUTE);
+    }
+
+    /**
+     * Assert that the input mode of the text field is as expected.
+     *
+     * @param inputMode the expected {@code inputmode}, e.g. {@code numeric}, or {@code null} if none is expected
+     */
+    public void assertInputMode(String inputMode) {
+        if (inputMode != null) {
+            assertThat(getInputLocator()).hasAttribute(INPUT_MODE_ATTRIBUTE, inputMode);
+        } else {
+            assertThat(getInputLocator()).not().hasAttribute(INPUT_MODE_ATTRIBUTE, Pattern.compile(".*"));
+        }
+    }
+
+    /**
      * Get the {@code TextFieldElement} whose visible label is exactly {@code label}, searching the entire page.
      * <p>
      * The label is the text of the component's own {@code label} slot, matched in
@@ -237,6 +262,12 @@ public class TextFieldElement extends VaadinElement
      */
     @Override
     public Locator getEnabledLocator() {
+        return getInputLocator();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
         return getInputLocator();
     }
 
