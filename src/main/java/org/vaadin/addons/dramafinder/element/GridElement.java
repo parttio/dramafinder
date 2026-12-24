@@ -1341,11 +1341,15 @@ public class GridElement extends VaadinElement
     /**
      * Select a row by index, clicking it like a user would.
      * Does nothing if the row is already selected.
+     * <p>
+     * Checks that the row is selected afterwards, so it fails when the selection navigates to
+     * another view and the grid is gone: click such a row with {@link RowElement#click()}.
      *
      * @param rowIndex index of the row to select, starting from 0.
      * @throws IllegalArgumentException if no row exists at the given index
      * @throws AssertionError           if the row is not selected after the click, e.g. because the
-     *                                  grid has no selection or the server rejected it
+     *                                  grid has no selection, the server rejected it or the
+     *                                  selection navigated away
      */
     public void select(int rowIndex) {
         select(requireRow(rowIndex));
@@ -1356,15 +1360,29 @@ public class GridElement extends VaadinElement
      * You can override this method to implement custom selection logic,
      * for example if you want to select by clicking some other cell than the first one,
      * or if you want to use some modifier keys for selection.
+     * <p>
+     * Checks that the row is selected afterwards; click a row whose selection navigates away with
+     * {@link RowElement#click()} instead.
      *
      * @param row row to select.
      * @throws AssertionError if the row is not selected after the click
      */
     protected void select(RowElement row) {
         if (!row.isSelected()) {
+            int rowIndex = row.getRowIndex();
             clickRowForSelection(row);
-            assertEventually(locator.page(), "grid row " + row.getRowIndex()
-                    + " to be selected after clicking it", row::isSelected);
+            try {
+                assertEventually(locator.page(), "grid row " + rowIndex
+                        + " to be selected after clicking it", row::isSelected);
+            } catch (AssertionError e) {
+                if (locator.count() == 0) {
+                    throw new AssertionError("Expected grid row " + rowIndex + " to be selected after clicking "
+                            + "it, but the grid is no longer on the page. If selecting the row navigates to "
+                            + "another view, click it with RowElement.click() instead, which does not check "
+                            + "the selection", e);
+                }
+                throw e;
+            }
         }
     }
 

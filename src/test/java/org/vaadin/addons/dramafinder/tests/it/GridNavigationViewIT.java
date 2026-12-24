@@ -80,6 +80,23 @@ public class GridNavigationViewIT extends SpringPlaywrightIT {
         assertTimeout(MAX_DURATION, grid::waitForGridToStopLoading);
     }
 
+    @Test
+    public void testClickRowWhoseSelectionNavigates() {
+        GridElement grid = GridElement.getById(page, "select-navigates-grid");
+        grid.findRow(1).orElseThrow().click();
+        assertThat(page.locator("#navigation-target")).isVisible();
+        assertThat(grid.getLocator()).hasCount(0);
+    }
+
+    @Test
+    public void testSelectRowWhoseSelectionNavigatesFails() {
+        GridElement grid = GridElement.getById(page, "select-navigates-grid");
+        page.setDefaultTimeout(2000);
+        AssertionError error = assertThrows(AssertionError.class, () -> grid.select(1));
+        assertTrue(error.getMessage().contains("RowElement.click()"), error.getMessage());
+        assertThat(page.locator("#navigation-target")).isVisible();
+    }
+
     private void assertSelectsWithoutNavigating(String gridId) {
         GridElement grid = GridElement.getById(page, gridId);
         grid.select(0);
