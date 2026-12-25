@@ -1,7 +1,8 @@
 # Icon
 
-`IconElement` wraps `<vaadin-icon>` (Flow: `Icon` and `SvgIcon`). It asserts
-which icon is shown, by its name in an icon set or by its SVG source.
+`IconElement` wraps `<vaadin-icon>` (Flow: `Icon`, `SvgIcon` and `FontIcon`). It asserts
+which icon is shown, by its name in an icon set or by its SVG source;
+a font icon has neither (see [Pitfalls](#pitfalls)).
 
 | | |
 |---|---|
@@ -76,6 +77,12 @@ String src = logo.getSrc();
 
 The source is compared as it was set, not resolved to an absolute URL.
 
+## Tooltip
+
+```java
+status.assertTooltipHasText("Order status");   // Icon.setTooltipText(..)
+```
+
 ## Style
 
 ```java
@@ -92,8 +99,14 @@ status.getComputedStyle("fill");   // the color set with Icon.setColor(..)
   parameter is an `Enum<?>`, so that DramaFinder needs no Vaadin dependency.
 - **`assertIcon` checks the requested name, not the drawing.** An unknown name
   renders an empty icon and still passes.
-- **A font icon has neither a name nor a source.** Assert its attributes
-  instead: `assertThat(icon.getLocator()).hasAttribute("icon-class", "fa-solid fa-user")`.
+- **A sprite's symbol is not part of the source.** `new SvgIcon("sprite.svg", "ok")`
+  has the source `sprite.svg`; assert the symbol with
+  `assertThat(icon.getLocator()).hasJSProperty("symbol", "ok")`.
+- **A `DownloadHandler` source is a generated URL**, different in each session,
+  so `assertSrc` cannot match it.
+- **A font icon has neither a name nor a source.** Assert its class names,
+  `assertThat(icon.getLocator()).hasAttribute("icon-class", "fa-solid fa-user")`,
+  or its glyph or ligature, which the `font-icon-content` attribute holds.
 - **`ViewOutline` does not list icons**, since they decorate many components.
 
 ## See also

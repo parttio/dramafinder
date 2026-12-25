@@ -22,6 +22,7 @@ public class IconView extends Main {
         status.setId("status-icon");
         status.setTestId("status");
         status.addClassName("status");
+        status.setTooltipText("Order status");
         status.setColor("rgb(255, 0, 0)");
 
         Button finish = new Button("Finish", e -> status.setIcon(VaadinIcon.CHECK));

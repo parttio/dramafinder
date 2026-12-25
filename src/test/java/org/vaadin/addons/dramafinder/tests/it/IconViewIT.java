@@ -53,7 +53,6 @@ public class IconViewIT extends SpringPlaywrightIT {
 
     @Test
     public void testAssertIconReportsBothNames() {
-        page.setDefaultTimeout(500);
         AssertionError error = assertThrows(AssertionError.class,
                 () -> IconElement.getById(page, "status-icon").assertIcon(VaadinIcon.CHECK));
         assertTrue(error.getMessage().contains("vaadin:check")
@@ -92,6 +91,11 @@ public class IconViewIT extends SpringPlaywrightIT {
         find(page, IconElement.class).withAccessibleName("Overdue").single()
                 .assertIcon(VaadinIcon.WARNING);
         find(page, IconElement.class).withClassName("status").single().assertIcon(VaadinIcon.CLOCK);
+    }
+
+    @Test
+    public void testTooltip() {
+        IconElement.getById(page, "status-icon").assertTooltipHasText("Order status");
     }
 
     @Test

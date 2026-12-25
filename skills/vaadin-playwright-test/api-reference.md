@@ -1652,7 +1652,7 @@ Represents a row in the grid, providing access to the row locator, row index, an
 PlaywrightElement for `<vaadin-icon>`.
 
 **Extends:** VaadinElement  
-**Implements:** HasStyleElement, Findable  
+**Implements:** HasStyleElement, HasTooltipElement, Findable  
 
 **Constants:** `String FIELD_TAG_NAME = "vaadin-icon"`, `String ICON_ATTRIBUTE = "icon"`
 
@@ -1670,7 +1670,7 @@ PlaywrightElement for `<vaadin-icon>`.
 **Methods:**
 
 - `String getIconName()` — Get the name of the icon, with its icon set: `vaadin:check` for `VaadinIcon.CHECK`.
-- `void assertIcon(Enum<?> icon)`
+- `void assertIcon(Enum<?> icon)` — Assert that the icon is the given `VaadinIcon` or `LumoIcon`, e.g. `assertIcon(VaadinIcon.CHECK)`, retrying until the timeout.
 - `void assertIcon(String iconName)` — Assert the name of the icon, retrying until the timeout.
 - `void assertNoIconName()` — Assert that the icon does not come from an icon set (an SVG source or a font icon), retrying until the timeout.
 - `String getSrc()` — Get the source of a standalone SVG icon, as set on the component: a URL or a `data:image/svg+xml` string.
