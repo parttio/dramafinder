@@ -29,6 +29,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Main;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.listbox.ListBox;
 import com.vaadin.flow.component.login.LoginForm;
 import com.vaadin.flow.component.login.LoginOverlay;
@@ -154,6 +155,7 @@ public class IdLookupView extends Main {
                 new Object[] {new EmailField("Email"), "EmailFieldElement"},
                 new Object[] {new FormLayout(new TextField("In form")), "FormLayoutElement"},
                 new Object[] {grid, "GridElement"},
+                new Object[] {VaadinIcon.CHECK.create(), "IconElement"},
                 new Object[] {new IntegerField("Integer"), "IntegerFieldElement"},
                 new Object[] {listBox, "ListBoxElement"},
                 new Object[] {new LoginForm(), "LoginFormElement"},

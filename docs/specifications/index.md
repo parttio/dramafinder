@@ -98,6 +98,7 @@ signature.
 |---|---|---|
 | [Avatar](AvatarElement.md) | `AvatarElement` | `find(page, AvatarElement.class).withAttribute("name", "Ada Lovelace").single()` |
 | [Avatar Group](AvatarGroupElement.md) | `AvatarGroupElement` | `AvatarGroupElement.get(page)` |
+| [Icon](IconElement.md) | `IconElement` | `IconElement.getById(page, "status-icon")` |
 | [Badge](BadgeElement.md) | `BadgeElement` | `find(page, BadgeElement.class).withText("Completed").single()` |
 | [Markdown](MarkdownElement.md) | `MarkdownElement` | `MarkdownElement.get(page)` |
 | [Message List](MessageListElement.md) | `MessageListElement` | `MessageListElement.get(page)` |

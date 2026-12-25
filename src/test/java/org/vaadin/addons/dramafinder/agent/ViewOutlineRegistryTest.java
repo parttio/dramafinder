@@ -17,8 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class ViewOutlineRegistryTest {
 
-    // Tooltips attach to almost every component and would drown the outline.
-    private static final Set<String> EXCLUDED = Set.of("TooltipElement");
+    // Tooltips attach to almost every component, and icons decorate many of them:
+    // either would drown the outline.
+    private static final Set<String> EXCLUDED = Set.of("IconElement", "TooltipElement");
 
     @Test
     void everyPublicElementIsKnown() throws Exception {

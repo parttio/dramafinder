@@ -92,8 +92,8 @@ NAV = [
             "Tabs", "TabSheet", "SideNavigation", "Breadcrumbs")},
         {"Data": components("Grid", "TreeGrid", "VirtualList")},
         {"Display": components(
-            "Avatar", "AvatarGroup", "Badge", "Markdown", "MessageList",
-            "MessageInput")},
+            "Avatar", "AvatarGroup", "Icon", "Badge", "Markdown",
+            "MessageList", "MessageInput")},
         {"Base class": SPECS + "VaadinElement.md"},
     ]},
     {"Reference": [
