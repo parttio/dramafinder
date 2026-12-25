@@ -1,7 +1,7 @@
 # DramaFinder API Reference
 
 > **Auto-generated from source — do not edit by hand.** Regenerate with `jbang tools/generate-api-reference.java`.
-> DramaFinder 2.3.1-SNAPSHOT — 61 element wrappers.
+> DramaFinder 2.3.1-SNAPSHOT — 62 element wrappers.
 
 Complete public API of every DramaFinder element wrapper. Each element lists the shared mixin interfaces it implements; those interfaces' methods are documented once under **Shared mixins** at the end (not repeated per element) — except where an element overrides one to change its behaviour, in which case the element lists it again with the behaviour that applies there. Method one-liners come from Javadoc.
 
@@ -226,6 +226,7 @@ Wrapped web-component tag, its wrapper class, and the wrapper's actual static fa
 | `<vaadin-progress-bar>` | [ProgressBarElement](#progressbarelement) | + id, test id | `ComponentQuery` |
 | `<vaadin-radio-button>` | [RadioButtonElement](#radiobuttonelement) | `getByLabel(Locator, String)`, `getByLabel(Page, String)`, `getByLabelContaining(Locator, String)`, `getByLabelContaining(Page, String)` + id, test id | `FieldQuery` |
 | `<vaadin-radio-group>` | [RadioButtonGroupElement](#radiobuttongroupelement) | `getByLabel(Locator, String)`, `getByLabel(Page, String)`, `getByLabelContaining(Locator, String)`, `getByLabelContaining(Page, String)` + id, test id | `FieldQuery` |
+| `<vaadin-scroller>` | [ScrollerElement](#scrollerelement) | `get(Locator)`, `get(Page)` + id, test id | `ComponentQuery` |
 | `<vaadin-select>` | [SelectElement](#selectelement) | `getByLabel(Locator, String)`, `getByLabel(Page, String)`, `getByLabelContaining(Locator, String)`, `getByLabelContaining(Page, String)` + id, test id | `SelectQuery` |
 | `<vaadin-side-nav>` | [SideNavigationElement](#sidenavigationelement) | `getByLabel(Locator, String)`, `getByLabel(Page, String)`, `getByLabelContaining(Locator, String)`, `getByLabelContaining(Page, String)` + id, test id | `FieldQuery` |
 | `<vaadin-side-nav-item>` | [SideNavigationItemElement](#sidenavigationitemelement) | `getByLabel(Locator, String)`, `getByLabel(Page, String)`, `getByLabelContaining(Locator, String)`, `getByLabelContaining(Page, String)` + id, test id | `SideNavItemQuery` |
@@ -515,7 +516,7 @@ Query for `vaadin-tooltip`: the text filters read the tooltip text, which lives 
 
 ## Elements
 
-[AbstractLoginElement](#abstractloginelement) · [AbstractNumberFieldElement](#abstractnumberfieldelement) · [AccordionElement](#accordionelement) · [AccordionPanelElement](#accordionpanelelement) · [AppLayoutElement](#applayoutelement) · [AvatarElement](#avatarelement) · [AvatarGroupElement](#avatargroupelement) · [BadgeElement](#badgeelement) · [BigDecimalFieldElement](#bigdecimalfieldelement) · [BreadcrumbsElement](#breadcrumbselement) · [BreadcrumbsItemElement](#breadcrumbsitemelement) · [ButtonElement](#buttonelement) · [CardElement](#cardelement) · [CheckboxElement](#checkboxelement) · [CheckboxGroupElement](#checkboxgroupelement) · [ComboBoxElement](#comboboxelement) · [ConfirmDialogElement](#confirmdialogelement) · [ContextMenuElement](#contextmenuelement) · [CustomFieldElement](#customfieldelement) · [DatePickerElement](#datepickerelement) · [DateTimePickerElement](#datetimepickerelement) · [DetailsElement](#detailselement) · [DialogElement](#dialogelement) · [EmailFieldElement](#emailfieldelement) · [FormLayoutElement](#formlayoutelement) · [GenericElement](#genericelement) · [GridElement](#gridelement) · [IntegerFieldElement](#integerfieldelement) · [ListBoxElement](#listboxelement) · [LoginFormElement](#loginformelement) · [LoginOverlayElement](#loginoverlayelement) · [MarkdownElement](#markdownelement) · [MenuBarElement](#menubarelement) · [MenuElement](#menuelement) · [MenuItemElement](#menuitemelement) · [MessageInputElement](#messageinputelement) · [MessageListElement](#messagelistelement) · [MultiSelectComboBoxElement](#multiselectcomboboxelement) · [NotificationElement](#notificationelement) · [NumberFieldElement](#numberfieldelement) · [PasswordFieldElement](#passwordfieldelement) · [PopoverElement](#popoverelement) · [ProgressBarElement](#progressbarelement) · [RadioButtonElement](#radiobuttonelement) · [RadioButtonGroupElement](#radiobuttongroupelement) · [SelectElement](#selectelement) · [SideNavigationElement](#sidenavigationelement) · [SideNavigationItemElement](#sidenavigationitemelement) · [SliderElement](#sliderelement) · [SplitLayoutElement](#splitlayoutelement) · [SwitchElement](#switchelement) · [TabElement](#tabelement) · [TabSheetElement](#tabsheetelement) · [TabsElement](#tabselement) · [TextAreaElement](#textareaelement) · [TextFieldElement](#textfieldelement) · [TimePickerElement](#timepickerelement) · [TooltipElement](#tooltipelement) · [TreeGridElement](#treegridelement) · [UploadElement](#uploadelement) · [VirtualListElement](#virtuallistelement)
+[AbstractLoginElement](#abstractloginelement) · [AbstractNumberFieldElement](#abstractnumberfieldelement) · [AccordionElement](#accordionelement) · [AccordionPanelElement](#accordionpanelelement) · [AppLayoutElement](#applayoutelement) · [AvatarElement](#avatarelement) · [AvatarGroupElement](#avatargroupelement) · [BadgeElement](#badgeelement) · [BigDecimalFieldElement](#bigdecimalfieldelement) · [BreadcrumbsElement](#breadcrumbselement) · [BreadcrumbsItemElement](#breadcrumbsitemelement) · [ButtonElement](#buttonelement) · [CardElement](#cardelement) · [CheckboxElement](#checkboxelement) · [CheckboxGroupElement](#checkboxgroupelement) · [ComboBoxElement](#comboboxelement) · [ConfirmDialogElement](#confirmdialogelement) · [ContextMenuElement](#contextmenuelement) · [CustomFieldElement](#customfieldelement) · [DatePickerElement](#datepickerelement) · [DateTimePickerElement](#datetimepickerelement) · [DetailsElement](#detailselement) · [DialogElement](#dialogelement) · [EmailFieldElement](#emailfieldelement) · [FormLayoutElement](#formlayoutelement) · [GenericElement](#genericelement) · [GridElement](#gridelement) · [IntegerFieldElement](#integerfieldelement) · [ListBoxElement](#listboxelement) · [LoginFormElement](#loginformelement) · [LoginOverlayElement](#loginoverlayelement) · [MarkdownElement](#markdownelement) · [MenuBarElement](#menubarelement) · [MenuElement](#menuelement) · [MenuItemElement](#menuitemelement) · [MessageInputElement](#messageinputelement) · [MessageListElement](#messagelistelement) · [MultiSelectComboBoxElement](#multiselectcomboboxelement) · [NotificationElement](#notificationelement) · [NumberFieldElement](#numberfieldelement) · [PasswordFieldElement](#passwordfieldelement) · [PopoverElement](#popoverelement) · [ProgressBarElement](#progressbarelement) · [RadioButtonElement](#radiobuttonelement) · [RadioButtonGroupElement](#radiobuttongroupelement) · [ScrollerElement](#scrollerelement) · [SelectElement](#selectelement) · [SideNavigationElement](#sidenavigationelement) · [SideNavigationItemElement](#sidenavigationitemelement) · [SliderElement](#sliderelement) · [SplitLayoutElement](#splitlayoutelement) · [SwitchElement](#switchelement) · [TabElement](#tabelement) · [TabSheetElement](#tabsheetelement) · [TabsElement](#tabselement) · [TextAreaElement](#textareaelement) · [TextFieldElement](#textfieldelement) · [TimePickerElement](#timepickerelement) · [TooltipElement](#tooltipelement) · [TreeGridElement](#treegridelement) · [UploadElement](#uploadelement) · [VirtualListElement](#virtuallistelement)
 
 ### AbstractLoginElement
 
@@ -2267,6 +2268,49 @@ PlaywrightElement for `<vaadin-radio-group>`.
 - `List<String> getItemLabels()` — Get the labels of all radio buttons in the group, in order: the text the user sees, which for Flow is the item label, not the item key held in `value`.
 - `String getSelectedLabel()` — Get the label of the selected radio button.
 - `void assertSelectedLabel(String label)` — Assert the label of the selected radio button.
+
+### ScrollerElement  `<vaadin-scroller>`
+
+PlaywrightElement for `vaadin-scroller`.
+
+**Extends:** VaadinElement  
+**Implements:** FocusableElement, HasStyleElement, HasThemeElement, Findable  
+
+**Constants:** `String FIELD_TAG_NAME = "vaadin-scroller"`
+
+**Constructors:**
+
+- `ScrollerElement(Locator locator)` — Create a new `ScrollerElement`.
+
+**Static factory methods:**
+
+- `ScrollerElement get(Page page)` — Get the first `<vaadin-scroller>` on the page.
+- `ScrollerElement get(Locator locator)` — Get the first `<vaadin-scroller>` within a locator scope.
+- `ScrollerElement getById(Page page, String id)` — Get a `ScrollerElement` by its `id`, searching the entire page.
+- `ScrollerElement getById(Locator locator, String id)` — Get a `ScrollerElement` by its `id`, scoped to the given locator.
+- `ScrollerElement getByTestId(Page page, String testId)` — Get a `ScrollerElement` by its test id, searching the entire page.
+- `ScrollerElement getByTestId(Locator locator, String testId)` — Get a `ScrollerElement` by its test id, scoped to the given locator.
+
+**Methods:**
+
+- `Locator getContentLocator()` — Locator for the scrolled content: the component set with Flow's `Scroller.setContent(..)`.
+- `void scrollTo(int x, int y)` — Scroll to a position at once, without animation, then wait for the server round-trip a scroll listener may trigger.
+- `void scrollToTop()` — Scroll to the top, keeping the horizontal position.
+- `void scrollToBottom()` — Scroll to the bottom, keeping the horizontal position.
+- `int getScrollTop()` — Get the vertical scroll position.
+- `int getScrollLeft()` — Get the horizontal scroll position.
+- `void assertScrollTop(int expected)` — Assert the vertical scroll position, retrying until it matches or the timeout expires.
+- `void assertScrollLeft(int expected)` — Assert the horizontal scroll position, retrying until it matches or the timeout expires.
+- `boolean isScrolledToBottom()` — Whether the end of the content is reached, to a pixel.
+- `void assertScrolledToBottom()` — Assert that the end of the content is reached, retrying until it is or the timeout expires.
+- `void assertNotScrolledToBottom()` — Assert that there is content left to scroll down to, retrying until there is or the timeout expires.
+- `ScrollDirection getScrollDirection()` — Get the directions the user can scroll in.
+- `void assertScrollDirection(ScrollDirection expected)` — Assert the directions the user can scroll in.
+
+#### ScrollerElement.ScrollDirection
+
+The directions a scroller lets the user scroll in, named as in Flow's `Scroller.ScrollDirection`.
+
 
 ### SelectElement  `<vaadin-select>`
 
