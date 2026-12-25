@@ -41,7 +41,7 @@ grid.asSingleSelect().addValueChangeListener(e ->
 ```java
 // Test
 layout.assertDetailClosed();
-GridElement.get(layout.getMasterLocator()).select(0);
+new GridElement(layout.getMasterLocator()).select(0);   // the grid is the master component
 layout.assertDetailOpen();
 TextFieldElement.getByLabel(layout.getDetailLocator(), "Name").assertValue("Ada");
 ```
@@ -109,15 +109,16 @@ assertThat(layout.getLocator()).hasAttribute("expand-master", "");
 
 ## Pitfalls
 
-- A closing detail is animated: `hasDetail()` still returns `true` and the
-  detail stays in the DOM until the animation ends. Use `assertDetailClosed()`.
+- A closing detail is animated: `hasDetail()` can still return `true` and the
+  detail can stay in the DOM until the animation ends. Use `assertDetailClosed()`.
 - With neither a detail nor a placeholder, the layout is never in overlay mode,
   however small it is. Open the detail before asserting it.
 - `pressEscape()` needs the focus in the detail. The component moves it there
   only when the detail opens in overlay mode and holds something focusable.
-  Otherwise, focus a component of the detail first.
+  Otherwise, focus a component of the detail first. With the focus in a layout
+  nested in the detail, only the nested layout reacts.
 - `clickBackdrop()` fails when there is no backdrop to click: no open detail, no
-  overlay mode, or an overlay size of `100%`.
+  overlay mode, or a detail as large as the layout.
 
 ## See also
 

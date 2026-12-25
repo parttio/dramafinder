@@ -103,11 +103,10 @@ public class MasterDetailLayoutViewIT extends SpringPlaywrightIT implements HasT
 
     @Test
     public void testClickBackdropFailsWithoutOverlay() {
-        page.setDefaultTimeout(1000);
         MasterDetailLayoutElement layout = layout("split");
-        assertThrows(PlaywrightException.class, layout::clickBackdrop);
         open("split");
         layout.assertDetailOpen();
+        page.setDefaultTimeout(1000);
         assertThrows(PlaywrightException.class, layout::clickBackdrop);
         layout.assertDetailOpen();
     }

@@ -51,8 +51,10 @@ public class MasterDetailLayoutView extends Main {
         MasterDetailLayout rtl = new MasterDetailLayout("300px", "200px");
         rtl.setId("rtl-layout");
         rtl.setForceOverlay(true);
-        rtl.getElement().setAttribute("dir", "rtl");
         addLayout(rtl, "rtl", new Div("Master rtl"));
+        Div rtlContainer = new Div(rtl); // the direction is inherited
+        rtlContainer.getElement().setAttribute("dir", "rtl");
+        add(rtlContainer);
     }
 
     /** Adds the layout, with a button that opens its detail and the listeners that close it. */
