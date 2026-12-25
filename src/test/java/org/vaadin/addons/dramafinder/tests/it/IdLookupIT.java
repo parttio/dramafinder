@@ -37,6 +37,7 @@ public class IdLookupIT extends SpringPlaywrightIT {
             "DatePickerElement", "DateTimePickerElement", "DetailsElement", "DialogElement",
             "EmailFieldElement", "FormLayoutElement", "GridElement", "IconElement", "IntegerFieldElement",
             "ListBoxElement", "LoginFormElement", "LoginOverlayElement", "MarkdownElement",
+            "MasterDetailLayoutElement",
             "MenuBarElement", "MessageInputElement", "MessageListElement",
             "MultiSelectComboBoxElement", "NumberFieldElement", "PasswordFieldElement",
             "PopoverElement", "ProgressBarElement", "RadioButtonElement", "RadioButtonGroupElement",

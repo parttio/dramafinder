@@ -30,6 +30,7 @@
 - Login Form
 - Login Overlay
 - Markdown
+- Master-Detail Layout
 - Menu Bar
 - Message Input
 - Message List

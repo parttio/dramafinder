@@ -111,6 +111,7 @@ by category:
 - [ListBoxElement](docs/specifications/ListBoxElement.md)
 - [LoginElement](docs/specifications/LoginElement.md)
 - [MarkdownElement](docs/specifications/MarkdownElement.md)
+- [MasterDetailLayoutElement](docs/specifications/MasterDetailLayoutElement.md)
 - [MenuBarElement](docs/specifications/MenuBarElement.md)
 - [MessageInputElement](docs/specifications/MessageInputElement.md)
 - [MultiSelectComboBoxElement](docs/specifications/MultiSelectComboBoxElement.md)

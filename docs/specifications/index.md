@@ -69,6 +69,7 @@ signature.
 | [App Layout](AppLayoutElement.md) | `AppLayoutElement` | `AppLayoutElement.get(page)` |
 | [Form Layout](FormLayoutElement.md) | `FormLayoutElement` | `FormLayoutElement.get(page)` |
 | [Split Layout](SplitLayoutElement.md) | `SplitLayoutElement` | `SplitLayoutElement.get(page)` |
+| [Master-Detail Layout](MasterDetailLayoutElement.md) | `MasterDetailLayoutElement` | `MasterDetailLayoutElement.get(page)` |
 | [Scroller](ScrollerElement.md) | `ScrollerElement` | `ScrollerElement.getById(page, "terms")` |
 | [Accordion](AccordionElement.md) | `AccordionElement`, `AccordionPanelElement` | `AccordionElement.getById(page, "faq")` |
 | [Details](DetailsElement.md) | `DetailsElement` | `DetailsElement.getBySummaryText(page, "Advanced")` |

@@ -1,7 +1,7 @@
 # DramaFinder API Reference
 
 > **Auto-generated from source — do not edit by hand.** Regenerate with `jbang tools/generate-api-reference.java`.
-> DramaFinder 2.3.1-SNAPSHOT — 63 element wrappers.
+> DramaFinder 2.3.1-SNAPSHOT — 64 element wrappers.
 
 Complete public API of every DramaFinder element wrapper. Each element lists the shared mixin interfaces it implements; those interfaces' methods are documented once under **Shared mixins** at the end (not repeated per element) — except where an element overrides one to change its behaviour, in which case the element lists it again with the behaviour that applies there. Method one-liners come from Javadoc.
 
@@ -215,6 +215,7 @@ Wrapped web-component tag, its wrapper class, and the wrapper's actual static fa
 | `<vaadin-login-form>` | [LoginFormElement](#loginformelement) | `get(Locator)`, `get(Page)` + id, test id | `ComponentQuery` |
 | `<vaadin-login-overlay>` | [LoginOverlayElement](#loginoverlayelement) | `get(Page)`, `getByTitle(Page, String)` + id, test id | `ComponentQuery` |
 | `<vaadin-markdown>` | [MarkdownElement](#markdownelement) | `get(Locator)`, `get(Page)` + id, test id | `ComponentQuery` |
+| `<vaadin-master-detail-layout>` | [MasterDetailLayoutElement](#masterdetaillayoutelement) | `get(Locator)`, `get(Page)` + id, test id | `ComponentQuery` |
 | `<vaadin-menu-bar>` | [MenuBarElement](#menubarelement) | `getByLabel(Page, String)`, `getByLabelContaining(Page, String)` + id, test id | `ComponentQuery` |
 | `<vaadin-menu-bar-list-box>` | [MenuElement](#menuelement) | `getByLabel(Page, String)`, `getByLabelContaining(Page, String)` | `ComponentQuery` |
 | `<vaadin-message-input>` | [MessageInputElement](#messageinputelement) | `get(Locator)`, `get(Page)` + id, test id | `ComponentQuery` |
@@ -517,7 +518,7 @@ Query for `vaadin-tooltip`: the text filters read the tooltip text, which lives 
 
 ## Elements
 
-[AbstractLoginElement](#abstractloginelement) · [AbstractNumberFieldElement](#abstractnumberfieldelement) · [AccordionElement](#accordionelement) · [AccordionPanelElement](#accordionpanelelement) · [AppLayoutElement](#applayoutelement) · [AvatarElement](#avatarelement) · [AvatarGroupElement](#avatargroupelement) · [BadgeElement](#badgeelement) · [BigDecimalFieldElement](#bigdecimalfieldelement) · [BreadcrumbsElement](#breadcrumbselement) · [BreadcrumbsItemElement](#breadcrumbsitemelement) · [ButtonElement](#buttonelement) · [CardElement](#cardelement) · [CheckboxElement](#checkboxelement) · [CheckboxGroupElement](#checkboxgroupelement) · [ComboBoxElement](#comboboxelement) · [ConfirmDialogElement](#confirmdialogelement) · [ContextMenuElement](#contextmenuelement) · [CustomFieldElement](#customfieldelement) · [DatePickerElement](#datepickerelement) · [DateTimePickerElement](#datetimepickerelement) · [DetailsElement](#detailselement) · [DialogElement](#dialogelement) · [EmailFieldElement](#emailfieldelement) · [FormLayoutElement](#formlayoutelement) · [GenericElement](#genericelement) · [GridElement](#gridelement) · [IconElement](#iconelement) · [IntegerFieldElement](#integerfieldelement) · [ListBoxElement](#listboxelement) · [LoginFormElement](#loginformelement) · [LoginOverlayElement](#loginoverlayelement) · [MarkdownElement](#markdownelement) · [MenuBarElement](#menubarelement) · [MenuElement](#menuelement) · [MenuItemElement](#menuitemelement) · [MessageInputElement](#messageinputelement) · [MessageListElement](#messagelistelement) · [MultiSelectComboBoxElement](#multiselectcomboboxelement) · [NotificationElement](#notificationelement) · [NumberFieldElement](#numberfieldelement) · [PasswordFieldElement](#passwordfieldelement) · [PopoverElement](#popoverelement) · [ProgressBarElement](#progressbarelement) · [RadioButtonElement](#radiobuttonelement) · [RadioButtonGroupElement](#radiobuttongroupelement) · [ScrollerElement](#scrollerelement) · [SelectElement](#selectelement) · [SideNavigationElement](#sidenavigationelement) · [SideNavigationItemElement](#sidenavigationitemelement) · [SliderElement](#sliderelement) · [SplitLayoutElement](#splitlayoutelement) · [SwitchElement](#switchelement) · [TabElement](#tabelement) · [TabSheetElement](#tabsheetelement) · [TabsElement](#tabselement) · [TextAreaElement](#textareaelement) · [TextFieldElement](#textfieldelement) · [TimePickerElement](#timepickerelement) · [TooltipElement](#tooltipelement) · [TreeGridElement](#treegridelement) · [UploadElement](#uploadelement) · [VirtualListElement](#virtuallistelement)
+[AbstractLoginElement](#abstractloginelement) · [AbstractNumberFieldElement](#abstractnumberfieldelement) · [AccordionElement](#accordionelement) · [AccordionPanelElement](#accordionpanelelement) · [AppLayoutElement](#applayoutelement) · [AvatarElement](#avatarelement) · [AvatarGroupElement](#avatargroupelement) · [BadgeElement](#badgeelement) · [BigDecimalFieldElement](#bigdecimalfieldelement) · [BreadcrumbsElement](#breadcrumbselement) · [BreadcrumbsItemElement](#breadcrumbsitemelement) · [ButtonElement](#buttonelement) · [CardElement](#cardelement) · [CheckboxElement](#checkboxelement) · [CheckboxGroupElement](#checkboxgroupelement) · [ComboBoxElement](#comboboxelement) · [ConfirmDialogElement](#confirmdialogelement) · [ContextMenuElement](#contextmenuelement) · [CustomFieldElement](#customfieldelement) · [DatePickerElement](#datepickerelement) · [DateTimePickerElement](#datetimepickerelement) · [DetailsElement](#detailselement) · [DialogElement](#dialogelement) · [EmailFieldElement](#emailfieldelement) · [FormLayoutElement](#formlayoutelement) · [GenericElement](#genericelement) · [GridElement](#gridelement) · [IconElement](#iconelement) · [IntegerFieldElement](#integerfieldelement) · [ListBoxElement](#listboxelement) · [LoginFormElement](#loginformelement) · [LoginOverlayElement](#loginoverlayelement) · [MarkdownElement](#markdownelement) · [MasterDetailLayoutElement](#masterdetaillayoutelement) · [MenuBarElement](#menubarelement) · [MenuElement](#menuelement) · [MenuItemElement](#menuitemelement) · [MessageInputElement](#messageinputelement) · [MessageListElement](#messagelistelement) · [MultiSelectComboBoxElement](#multiselectcomboboxelement) · [NotificationElement](#notificationelement) · [NumberFieldElement](#numberfieldelement) · [PasswordFieldElement](#passwordfieldelement) · [PopoverElement](#popoverelement) · [ProgressBarElement](#progressbarelement) · [RadioButtonElement](#radiobuttonelement) · [RadioButtonGroupElement](#radiobuttongroupelement) · [ScrollerElement](#scrollerelement) · [SelectElement](#selectelement) · [SideNavigationElement](#sidenavigationelement) · [SideNavigationItemElement](#sidenavigationitemelement) · [SliderElement](#sliderelement) · [SplitLayoutElement](#splitlayoutelement) · [SwitchElement](#switchelement) · [TabElement](#tabelement) · [TabSheetElement](#tabsheetelement) · [TabsElement](#tabselement) · [TextAreaElement](#textareaelement) · [TextFieldElement](#textfieldelement) · [TimePickerElement](#timepickerelement) · [TooltipElement](#tooltipelement) · [TreeGridElement](#treegridelement) · [UploadElement](#uploadelement) · [VirtualListElement](#virtuallistelement)
 
 ### AbstractLoginElement
 
@@ -1856,6 +1857,47 @@ PlaywrightElement for `<vaadin-markdown>`.
 - `void assertCodeBlockCount(int count)` — Assert that the rendered output contains exactly the expected number of code blocks.
 - `void assertCodeBlock(int index, String expected)` — Assert the text of the rendered code block at the given index.
 - `void assertCodeBlockLanguage(int index, String language)` — Assert the language of the rendered code block at the given index.
+
+### MasterDetailLayoutElement  `<vaadin-master-detail-layout>`
+
+PlaywrightElement for `vaadin-master-detail-layout`.
+
+**Extends:** VaadinElement  
+**Implements:** HasStyleElement, HasThemeElement, Findable  
+
+**Constants:** `String FIELD_TAG_NAME = "vaadin-master-detail-layout"`, `String ORIENTATION_HORIZONTAL = "horizontal"`, `String ORIENTATION_VERTICAL = "vertical"`, `String OVERLAY_CONTAINMENT_LAYOUT = "layout"`, `String OVERLAY_CONTAINMENT_PAGE = "page"`
+
+**Constructors:**
+
+- `MasterDetailLayoutElement(Locator locator)` — Create a new `MasterDetailLayoutElement`.
+
+**Static factory methods:**
+
+- `MasterDetailLayoutElement get(Page page)` — Get the first `<vaadin-master-detail-layout>` on the page.
+- `MasterDetailLayoutElement get(Locator locator)` — Get the first `<vaadin-master-detail-layout>` within a locator scope.
+- `MasterDetailLayoutElement getById(Page page, String id)` — Get a `MasterDetailLayoutElement` by its `id`, searching the entire page.
+- `MasterDetailLayoutElement getById(Locator locator, String id)` — Get a `MasterDetailLayoutElement` by its `id`, scoped to the given locator.
+- `MasterDetailLayoutElement getByTestId(Page page, String testId)` — Get a `MasterDetailLayoutElement` by its test id, searching the entire page.
+- `MasterDetailLayoutElement getByTestId(Locator locator, String testId)` — Get a `MasterDetailLayoutElement` by its test id, scoped to the given locator.
+
+**Methods:**
+
+- `Locator getMasterLocator()` — Locator for the component in the master area.
+- `Locator getDetailLocator()` — Locator for the component in the detail area.
+- `Locator getDetailPlaceholderLocator()` — Locator for the component in the detail placeholder area.
+- `Locator getBackdropLocator()` — Locator for the backdrop shown behind the detail in overlay mode.
+- `boolean hasDetail()` — Whether the detail is open, read once.
+- `void assertDetailOpen()` — Assert that the detail is open.
+- `void assertDetailClosed()` — Assert that the detail is closed, waiting for the closing animation.
+- `boolean isOverlayMode()` — Whether the layout is in overlay mode, read once: the detail does not fit next to the master area, or the application forces the overlay.
+- `void assertOverlayMode()` — Assert that the layout is in overlay mode.
+- `void assertNotOverlayMode()` — Assert that the layout is not in overlay mode.
+- `String getOverlayContainment()` — Get what the detail covers in overlay mode.
+- `void assertOverlayContainment(String overlayContainment)` — Assert what the detail covers in overlay mode.
+- `void clickBackdrop()` — Click the backdrop, beside the detail.
+- `void pressEscape()` — Press `Escape` on the focused element.
+- `String getOrientation()` — Get the current orientation.
+- `void assertOrientation(String orientation)` — Assert the orientation of the layout.
 
 ### MenuBarElement  `<vaadin-menu-bar>`
 

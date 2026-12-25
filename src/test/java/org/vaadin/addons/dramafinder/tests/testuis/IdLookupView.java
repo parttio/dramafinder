@@ -34,6 +34,7 @@ import com.vaadin.flow.component.listbox.ListBox;
 import com.vaadin.flow.component.login.LoginForm;
 import com.vaadin.flow.component.login.LoginOverlay;
 import com.vaadin.flow.component.markdown.Markdown;
+import com.vaadin.flow.component.masterdetaillayout.MasterDetailLayout;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.messages.MessageInput;
@@ -159,6 +160,7 @@ public class IdLookupView extends Main {
                 new Object[] {listBox, "ListBoxElement"},
                 new Object[] {new LoginForm(), "LoginFormElement"},
                 new Object[] {new Markdown("**Markdown**"), "MarkdownElement"},
+                new Object[] {new MasterDetailLayout(), "MasterDetailLayoutElement"},
                 new Object[] {menuBar, "MenuBarElement"},
                 new Object[] {new MessageInput(), "MessageInputElement"},
                 new Object[] {messageList, "MessageListElement"},
