@@ -65,6 +65,10 @@
   `demo:`). Example: `core: add TestFieldElement to test a Vaadin Textfield`.
 - PRs: describe intent and approach, link issues, list test coverage and manual
   steps; include screenshots/gifs for UI changes.
+- Before opening a PR that changes `src/main`, run the `code-review` skill against
+  `origin/master` and settle its Important findings, in at most three rounds. The
+  PR's Evidence section says what it found. `REVIEW.md` holds the bug questions:
+  when a released bug slips past review, add the question that would have caught it.
 - Keep changes module-scoped; update README/AGENTS.md when commands or workflows
   change.
 
