@@ -120,6 +120,7 @@ by category:
 - [PopoverElement](docs/specifications/PopoverElement.md)
 - [ProgressBarElement](docs/specifications/ProgressBarElement.md)
 - [RadioButtonGroupElement](docs/specifications/RadioButtonGroupElement.md)
+- [ScrollerElement](docs/specifications/ScrollerElement.md)
 - [SelectElement](docs/specifications/SelectElement.md)
 - [SideNavigationElement](docs/specifications/SideNavigationElement.md)
 - [SliderElement](docs/specifications/SliderElement.md)

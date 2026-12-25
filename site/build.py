@@ -87,7 +87,7 @@ NAV = [
             "ProgressBar", "Login")},
         {"Layout": components(
             "AppLayout", "FormLayout", "SplitLayout", "MasterDetailLayout",
-            "Accordion", "Details", "Card")},
+            "Scroller", "Accordion", "Details", "Card")},
         {"Navigation": components(
             "Tabs", "TabSheet", "SideNavigation", "Breadcrumbs")},
         {"Data": components("Grid", "TreeGrid", "VirtualList")},

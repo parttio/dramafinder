@@ -40,6 +40,7 @@
 - Popover
 - Progress bar
 - Radio Button (and Radio Button Group)
+- Scroller
 - Select
 - Side navigation
 - Slider (IntegerSlider and DecimalSlider)

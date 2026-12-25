@@ -58,6 +58,7 @@ import org.vaadin.addons.dramafinder.element.PopoverElement;
 import org.vaadin.addons.dramafinder.element.ProgressBarElement;
 import org.vaadin.addons.dramafinder.element.RadioButtonElement;
 import org.vaadin.addons.dramafinder.element.RadioButtonGroupElement;
+import org.vaadin.addons.dramafinder.element.ScrollerElement;
 import org.vaadin.addons.dramafinder.element.SelectElement;
 import org.vaadin.addons.dramafinder.element.SideNavigationElement;
 import org.vaadin.addons.dramafinder.element.SideNavigationItemElement;
@@ -141,7 +142,7 @@ public final class ViewOutline {
             MultiSelectComboBoxElement.class, NotificationElement.class,
             NumberFieldElement.class, PasswordFieldElement.class, PopoverElement.class,
             ProgressBarElement.class, RadioButtonElement.class, RadioButtonGroupElement.class,
-            SelectElement.class, SideNavigationElement.class, SideNavigationItemElement.class,
+            ScrollerElement.class, SelectElement.class, SideNavigationElement.class, SideNavigationItemElement.class,
             SliderElement.class, SplitLayoutElement.class, SwitchElement.class,
             TabElement.class, TabSheetElement.class, TabsElement.class,
             TextAreaElement.class, TextFieldElement.class, TimePickerElement.class, TreeGridElement.class,
@@ -192,7 +193,7 @@ public final class ViewOutline {
           const ITEM_OVERLAYS = 'vaadin-combo-box-overlay,vaadin-multi-select-combo-box-overlay,'
             + 'vaadin-select-overlay,vaadin-menu-bar-overlay,vaadin-context-menu-overlay';
           // Structural or internal tags that are not worth reporting as missing a wrapper.
-          const INTERNAL = /^vaadin-(horizontal-layout|vertical-layout|scroller|icon|item|form-item|form-row|dev-tools|connection-indicator|tooltip|drawer-toggle|grid-.*|.*-(overlay|container|content|item|chip|summary|heading|toggle|column|sorter|list-box|button|wrapper|card|header|footer|layout|scroller|submenu|icon|file|file-list))$/;
+          const INTERNAL = /^vaadin-(horizontal-layout|vertical-layout|icon|item|form-item|form-row|dev-tools|connection-indicator|tooltip|drawer-toggle|grid-.*|.*-(overlay|container|content|item|chip|summary|heading|toggle|column|sorter|list-box|button|wrapper|card|header|footer|layout|scroller|submenu|icon|file|file-list))$/;
           // Composite components whose inner components are driven through the composite's API.
           const COMPOSITES = 'vaadin-upload,vaadin-login-form,vaadin-login-overlay,'
             + 'vaadin-message-input,vaadin-date-time-picker,vaadin-avatar-group,vaadin-confirm-dialog,'
