@@ -52,6 +52,7 @@ public class ScrollerViewIT extends SpringPlaywrightIT implements HasTestView {
     public void testScrollToBottomAndTop() {
         ScrollerElement scroller = ScrollerElement.getById(page, "both-scroller");
         assertFalse(scroller.isScrolledToBottom());
+        scroller.assertNotScrolledToBottom();
         scroller.scrollTo(50, 0);
 
         scroller.scrollToBottom();
@@ -60,6 +61,7 @@ public class ScrollerViewIT extends SpringPlaywrightIT implements HasTestView {
         scroller.assertScrollLeft(50);
 
         scroller.scrollToTop();
+        scroller.assertNotScrolledToBottom();
         scroller.assertScrollTop(0);
         scroller.assertScrollLeft(50);
     }
@@ -76,6 +78,15 @@ public class ScrollerViewIT extends SpringPlaywrightIT implements HasTestView {
         scroller.assertScrolledToBottom();
 
         // the helpers don't animate
+        scroller.scrollToTop();
+        assertEquals(0, scroller.getScrollTop());
+    }
+
+    @Test
+    public void testScrollToStopsARunningAnimation() {
+        ScrollerElement scroller = ScrollerElement.getById(page, "smooth-scroller");
+        page.getByText("To bottom").click();
+        page.waitForCondition(() -> scroller.getScrollTop() > 0);
         scroller.scrollTo(0, 300);
         assertEquals(300, scroller.getScrollTop());
     }

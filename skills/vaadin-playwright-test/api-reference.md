@@ -2303,6 +2303,7 @@ PlaywrightElement for `vaadin-scroller`.
 - `void assertScrollLeft(int expected)` — Assert the horizontal scroll position, retrying until it matches or the timeout expires.
 - `boolean isScrolledToBottom()` — Whether the end of the content is reached, to a pixel.
 - `void assertScrolledToBottom()` — Assert that the end of the content is reached, retrying until it is or the timeout expires.
+- `void assertNotScrolledToBottom()` — Assert that there is content left to scroll down to, retrying until there is or the timeout expires.
 - `ScrollDirection getScrollDirection()` — Get the directions the user can scroll in.
 - `void assertScrollDirection(ScrollDirection expected)` — Assert the directions the user can scroll in.
 

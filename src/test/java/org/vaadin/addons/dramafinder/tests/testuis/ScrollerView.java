@@ -35,9 +35,9 @@ public class ScrollerView extends Main {
         Scroller smooth = scroller("smooth-scroller", content("Smooth"));
         smooth.getStyle().set("scroll-behavior", "smooth");
         NativeButton toBottom = new NativeButton("To bottom", e -> smooth.scrollToBottom());
-        NativeButton reset = new NativeButton("Both directions",
+        NativeButton bothDirections = new NativeButton("Both directions",
                 e -> vertical.setScrollDirection(ScrollDirection.BOTH));
-        add(smooth, toBottom, reset);
+        add(smooth, toBottom, bothDirections);
 
         // Loads more rows on the server each time the user scrolls
         Div rows = new Div();

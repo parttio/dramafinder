@@ -1,7 +1,6 @@
 package org.vaadin.addons.dramafinder.element;
 
 import java.util.Locale;
-import java.util.Map;
 import java.util.regex.Pattern;
 
 import com.microsoft.playwright.Locator;
@@ -31,13 +30,17 @@ public class ScrollerElement extends VaadinElement implements FocusableElement, 
 
     private static final String SCROLL_DIRECTION_ATTRIBUTE = "scroll-direction";
 
-    // Scroll listeners run at the next frame, before its animation callbacks: resolving
-    // there lets waitAfterAction() see the request such a listener sends.
+    // Scrolls twice: a smooth scroll still running moves the first position on for one
+    // more frame. Scroll listeners run in a frame before its animation callbacks, so
+    // waitAfterAction() then sees the request such a listener sends.
     private static final String SCROLL_JS = """
-            (el, {left, top}) => new Promise(resolve => {
-                el.scrollTo({left: left ?? el.scrollLeft, top: top ?? el.scrollHeight, behavior: 'instant'});
-                requestAnimationFrame(() => resolve());
-            })""";
+            async el => {
+                const {left, top} = %s;
+                for (let i = 0; i < 2; i++) {
+                    el.scrollTo({left, top, behavior: 'instant'});
+                    await new Promise(requestAnimationFrame);
+                }
+            }""";
 
     // Scroll positions can be fractional while the sizes are rounded
     private static final String AT_BOTTOM_JS = "el => el.scrollHeight - el.clientHeight - el.scrollTop <= 1";
@@ -102,24 +105,24 @@ public class ScrollerElement extends VaadinElement implements FocusableElement, 
 
     /**
      * Scroll to a position at once, without animation, then wait for the server
-     * round-trip a scroll listener may trigger. The browser limits the position
-     * to the scrollable range. A direction the user cannot scroll in (see
-     * {@link #getScrollDirection()}) is scrolled as well.
+     * round-trip a scroll listener may trigger. A debounced listener sends its
+     * request later: check its effect with a retrying assertion. The browser
+     * limits the position to the scrollable range. A direction the user cannot
+     * scroll in (see {@link #getScrollDirection()}) is scrolled as well.
      *
-     * @param x the distance from the left edge of the content, in pixels
+     * @param x the distance from the left edge of the content, in pixels; zero or
+     *          negative in a right-to-left layout
      * @param y the distance from the top edge of the content, in pixels
      */
     public void scrollTo(int x, int y) {
-        getLocator().evaluate(SCROLL_JS, Map.of("left", x, "top", y));
-        waitAfterAction();
+        scroll("{left: %d, top: %d}".formatted(x, y));
     }
 
     /**
      * Scroll to the top, keeping the horizontal position.
      */
     public void scrollToTop() {
-        getLocator().evaluate(SCROLL_JS, Map.of("top", 0));
-        waitAfterAction();
+        scroll("{left: el.scrollLeft, top: 0}");
     }
 
     /**
@@ -128,7 +131,11 @@ public class ScrollerElement extends VaadinElement implements FocusableElement, 
      * to reach it.
      */
     public void scrollToBottom() {
-        getLocator().evaluate(SCROLL_JS, Map.of());
+        scroll("{left: el.scrollLeft, top: el.scrollHeight}");
+    }
+
+    private void scroll(String target) {
+        getLocator().evaluate(SCROLL_JS.formatted(target));
         waitAfterAction();
     }
 
@@ -167,7 +174,8 @@ public class ScrollerElement extends VaadinElement implements FocusableElement, 
      * Assert the horizontal scroll position, retrying until it matches or the
      * timeout expires.
      *
-     * @param expected the expected distance from the left, in pixels
+     * @param expected the expected distance from the left, in pixels; zero or
+     *                 negative in a right-to-left layout
      */
     public void assertScrollLeft(int expected) {
         assertEventually(getLocator().page(), "Scroller scroll left", this::getScrollLeft, expected);
@@ -189,6 +197,15 @@ public class ScrollerElement extends VaadinElement implements FocusableElement, 
      */
     public void assertScrolledToBottom() {
         assertEventually(getLocator().page(), "the scroller to be scrolled to the bottom", this::isScrolledToBottom);
+    }
+
+    /**
+     * Assert that there is content left to scroll down to, retrying until there is
+     * or the timeout expires.
+     */
+    public void assertNotScrolledToBottom() {
+        assertEventually(getLocator().page(), "the scroller not to be scrolled to the bottom",
+                () -> !isScrolledToBottom());
     }
 
     // ── Scroll direction ───────────────────────────────────────────────

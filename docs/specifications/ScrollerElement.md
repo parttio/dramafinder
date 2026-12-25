@@ -14,8 +14,8 @@ reach the content.
 
 ## Finding the component
 
-A scroller has no label or text of its own, so it is found by id, test id or
-position:
+A scroller has no label or text of its own, so it is usually found by id, test id
+or position:
 
 ```java
 ScrollerElement terms = ScrollerElement.getById(page, "terms");
@@ -52,12 +52,14 @@ terms.assertScrollTop(120);
 terms.scrollToBottom();
 terms.assertScrolledToBottom();
 terms.scrollToTop();
+terms.assertNotScrolledToBottom();
 terms.assertScrollTop(0);
 ```
 
 The three scroll methods jump without animation, even with
 `scroll-behavior: smooth`, and wait for the server round trip a scroll listener
-triggers. `scrollToTop()` and `scrollToBottom()` keep the horizontal position.
+triggers. A debounced listener answers later: check its effect with a retrying
+assertion. `scrollToTop()` and `scrollToBottom()` keep the horizontal position.
 
 The assertions retry, so they also work after the application scrolls, for
 example with Flow's `scroller.scrollToBottom()`. The getters `getScrollTop()`,
@@ -109,6 +111,8 @@ terms.assertCssClass("terms");
 - The browser limits `scrollTo` to the scrollable range, so a position past the
   end is not the one `assertScrollTop` sees. Use `assertScrolledToBottom()` for
   the end: its position depends on the size of the scroller and its content.
+- In a right-to-left layout the horizontal position is zero or negative:
+  `scrollTo(-50, 0)` scrolls 50 pixels to the left.
 - `assertScrolledToBottom()` passes when the content fits without scrolling.
 - An action on a component inside the scroller needs no scrolling first:
   Playwright scrolls to it.
