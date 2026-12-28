@@ -293,7 +293,7 @@ Accessibility.assertNoViolations(page, axe -> axe
 - It leaves out Vaadin's connection indicator, which is on every page and
   breaks the `region` rule.
 - A scan that checks nothing fails the test: `include` matches nothing, or axe
-  knows none of the tags. With `AxeBuilder` alone it returns an empty list of
+  has no rule for the tags. With `AxeBuilder` alone it returns an empty list of
   violations. When only one of several tags or `include` selectors is wrong, axe
   ignores that one.
 - What axe can't decide does not fail the test. That includes the contrast of

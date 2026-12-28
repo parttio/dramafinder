@@ -83,7 +83,7 @@ public final class Accessibility {
      * @throws AssertionError listing each violation with the elements it
      *                        concerns, or when axe could not scan the page or
      *                        ran no rule, for example because {@code include}
-     *                        matches nothing or no tag is known to axe
+     *                        matches nothing or axe has no rule for the tags
      */
     public static void assertNoViolations(Page page, Consumer<AxeBuilder> configure) {
         Objects.requireNonNull(configure, "configure");
@@ -99,7 +99,7 @@ public final class Accessibility {
             throw new AssertionError("axe could not scan " + page.url() + ": "
                     + results.getErrorMessage(), results.getError());
         }
-        // axe only logs a tag it doesn't know, so a typo would check nothing.
+        // A mistyped tag, or one without any rule, is no error for axe.
         if (Stream.of(results.getViolations(), results.getPasses(), results.getIncomplete(),
                 results.getInapplicable()).allMatch(List::isEmpty)) {
             throw new AssertionError("axe ran no rule on " + page.url()
