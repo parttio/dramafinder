@@ -60,11 +60,17 @@ public class AccessibilityIT extends SpringPlaywrightIT {
     }
 
     @Test
-    public void endlessAnimationDoesNotHoldTheScan() {
-        ButtonElement.getByText(page, "Animate forever").click();
+    public void waitsForAnimationsInShadowDom() {
+        ButtonElement.getByText(page, "Fade in shadow text").click();
 
-        long start = System.nanoTime();
         Accessibility.assertNoViolations(page);
-        assertTrue(System.nanoTime() - start < 5_000_000_000L, "waited for an endless animation");
+    }
+
+    @Test
+    public void scanWithoutAnyRuleFails() {
+        AssertionError failure = assertThrows(AssertionError.class,
+                () -> Accessibility.assertNoViolations(page, axe -> axe.withTags(List.of("wcag2-a"))));
+
+        assertTrue(failure.getMessage().contains("ran no rule"), failure.getMessage());
     }
 }

@@ -288,12 +288,14 @@ Accessibility.assertNoViolations(page, axe -> axe
 ```
 
 - Unlike the other assertions it does **not** retry. It waits for the server and
-  for running animations, then scans once. Assert that a dialog or a grid row is
+  for running animations (five seconds at most), then scans once. Assert that a dialog or a grid row is
   visible before you scan it.
 - It leaves out Vaadin's connection indicator, which is on every page and
   breaks the `region` rule.
-- A scan that cannot run, for example because `include` matches nothing, fails
-  the test. With `AxeBuilder` alone it returns an empty list of violations.
+- A scan that checks nothing fails the test: `include` matches nothing, or axe
+  knows none of the tags. With `AxeBuilder` alone it returns an empty list of
+  violations. When only one of several tags or `include` selectors is wrong, axe
+  ignores that one.
 - What axe can't decide does not fail the test. That includes the contrast of
   text on a gradient, such as the page background of the Aura theme.
 - Automated rules find only part of the accessibility problems. A passing scan

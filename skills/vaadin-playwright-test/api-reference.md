@@ -182,7 +182,7 @@ Collects the errors the browser reports while a test drives a page: messages log
 
 ### Accessibility
 
-Checks a page against the accessibility rules of <a href="https://github.com/dequelabs/axe-core">axe-core</a>.
+Checks a page against the accessibility rules of axe-core; needs `com.deque.html.axe-core:playwright` on the test classpath, which DramaFinder does not bring.
 
 **Static methods:**
 

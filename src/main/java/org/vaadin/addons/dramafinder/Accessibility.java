@@ -3,6 +3,7 @@ package org.vaadin.addons.dramafinder;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import com.deque.html.axecore.playwright.AxeBuilder;
 import com.deque.html.axecore.results.AxeResults;
@@ -11,38 +12,40 @@ import com.deque.html.axecore.results.Rule;
 import com.microsoft.playwright.Page;
 
 /**
- * Checks a page against the accessibility rules of
- * <a href="https://github.com/dequelabs/axe-core">axe-core</a>.
+ * Checks a page against the accessibility rules of axe-core; needs
+ * {@code com.deque.html.axe-core:playwright} on the test classpath, which
+ * DramaFinder does not bring.
  * <p>
- * Before it scans, it waits for the server round-trip (unless
- * {@link AutoWait} is off) and for running animations to end, so a dialog that
- * is still fading in is not reported for its colour contrast. It then scans
- * once: assert that the content you want checked is visible first.
+ * It scans once, without retrying: assert that the content to check is visible
+ * first. Before the scan it waits for the server round-trip (unless
+ * {@link AutoWait} is off) and, for up to five seconds, for running animations,
+ * so a dialog that is still fading in is not reported for its colour contrast.
  * <p>
- * It leaves out Vaadin's own connection indicator, which is on every page and
- * not in the application's hands. Otherwise a scan covers what the page shows at that moment, and automated rules find
- * only part of the accessibility problems. Results axe could not decide
+ * Vaadin's own connection indicator is left out. Results axe could not decide
  * ("incomplete") do not fail the assertion.
- * <p>
- * Requires {@code com.deque.html.axe-core:playwright} on the test classpath;
- * DramaFinder does not bring it.
  */
 public final class Accessibility {
 
     /**
      * Waits for the animations that end on their own, for five seconds at
      * most. Leaves out the ones that never finish: endless, paused, or driven
-     * by scrolling.
+     * by scrolling. {@code getAnimations()} does not see into shadow roots,
+     * where Vaadin animates its overlays, so each root is asked.
      */
     private static final String FINISH_ANIMATIONS_SCRIPT =
             // @formatter:off
-            "() => Promise.race(["
+            "() => {"
+            + "const animationsIn = root => [...root.getAnimations(),"
+            + "  ...[...root.querySelectorAll('*')].filter(e => e.shadowRoot)"
+            + "    .flatMap(e => animationsIn(e.shadowRoot))];"
+            + "return Promise.race(["
             + "  new Promise(resolve => setTimeout(resolve, 5000)),"
-            + "  Promise.allSettled(document.getAnimations()"
+            + "  Promise.allSettled(animationsIn(document)"
             + "    .filter(a => a.playState === 'running' && a.timeline === document.timeline"
             + "      && a.effect && a.effect.getComputedTiming().endTime !== Infinity)"
             + "    .map(a => a.finished))"
-            + "]).then(() => null)";
+            + "]).then(() => null);"
+            + "}";
     // @formatter:on
 
     /**
@@ -78,8 +81,9 @@ public final class Accessibility {
      * @param configure narrows the scan: the parts of the page, the rules or
      *                  the standards ({@code withTags}) to check
      * @throws AssertionError listing each violation with the elements it
-     *                        concerns, or when axe could not scan the page, for
-     *                        example because {@code include} matches nothing
+     *                        concerns, or when axe could not scan the page or
+     *                        ran no rule, for example because {@code include}
+     *                        matches nothing or no tag is known to axe
      */
     public static void assertNoViolations(Page page, Consumer<AxeBuilder> configure) {
         Objects.requireNonNull(configure, "configure");
@@ -94,6 +98,12 @@ public final class Accessibility {
         if (results.isErrored()) {
             throw new AssertionError("axe could not scan " + page.url() + ": "
                     + results.getErrorMessage(), results.getError());
+        }
+        // axe only logs a tag it doesn't know, so a typo would check nothing.
+        if (Stream.of(results.getViolations(), results.getPasses(), results.getIncomplete(),
+                results.getInapplicable()).allMatch(List::isEmpty)) {
+            throw new AssertionError("axe ran no rule on " + page.url()
+                    + ": check the tags or rules the scan is limited to");
         }
         List<Rule> violations = results.getViolations();
         if (!violations.isEmpty()) {
