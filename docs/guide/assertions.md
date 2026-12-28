@@ -241,6 +241,66 @@ assertThat(find(page, ButtonElement.class).withText("Delete").getLocator()).hasC
 // not: assertFalse(find(page, ButtonElement.class).withText("Delete").exists());
 ```
 
+## Accessibility
+
+`Accessibility.assertNoViolations(page)` scans the page with
+[axe-core](https://github.com/dequelabs/axe-core) and fails when it finds a
+violation. DramaFinder does not bring axe, so add it to your project:
+
+```xml
+<dependency>
+    <groupId>com.deque.html.axe-core</groupId>
+    <artifactId>playwright</artifactId>
+    <version>4.14.1</version>
+    <scope>test</scope>
+</dependency>
+```
+
+```java
+import org.vaadin.addons.dramafinder.Accessibility;
+
+@Test
+void ordersViewIsAccessible() {
+    GridElement.get(page).assertRowCount(3);   // the content to check is there
+    Accessibility.assertNoViolations(page);
+}
+```
+
+The failure names each rule and the elements that break it:
+
+```text
+Expected no accessibility violations on http://localhost:8080/orders, but axe found 1:
+  [serious] aria-command-name: ARIA commands must have an accessible name
+    https://dequeuniversity.com/rules/axe/4.14/aria-command-name?application=PlaywrightJava
+    - [#delete] <vaadin-button id="delete" theme="icon" tabindex="0" role="button">
+```
+
+To check a part of the page, or fewer rules, configure the scan. The parameter
+is axe's own `AxeBuilder`:
+
+```java
+Accessibility.assertNoViolations(page, axe -> axe
+        .include("#order-form")
+        .withTags(List.of("wcag2a", "wcag2aa")));
+
+Accessibility.assertNoViolations(page, axe -> axe
+        .disableRules(List.of("region")));
+```
+
+- Unlike the other assertions it does **not** retry. It waits for the server and
+  for running animations (five seconds at most), then scans once. Assert that a dialog or a grid row is
+  visible before you scan it.
+- It leaves out Vaadin's connection indicator, which is on every page and
+  breaks the `region` rule.
+- A scan that checks nothing fails the test: `include` matches nothing, or axe
+  has no rule for the tags. With `AxeBuilder` alone it returns an empty list of
+  violations. When only one of several tags or `include` selectors is wrong, axe
+  ignores that one.
+- What axe can't decide does not fail the test. That includes the contrast of
+  text on a gradient, such as the page background of the Aura theme.
+- Automated rules find only part of the accessibility problems. A passing scan
+  does not replace a test with a keyboard and a screen reader.
+
 ## Timeouts
 
 Assertions poll until a timeout expires:

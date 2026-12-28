@@ -68,7 +68,7 @@ naming rule, and the handful of things that are easy to get wrong.
 - [Getting started](docs/guide/getting-started.md) - Dependency, Failsafe, first test, base classes, headless mode
 - [Core concepts](docs/guide/core-concepts.md) - Elements, factories, actions, assertions, locators, mixins
 - [Finding components](docs/guide/finding-components.md) - Visible label vs accessible name, exact vs containing, ids, items, typed queries
-- [Assertions](docs/guide/assertions.md) - Retrying assertions, null semantics, timeouts, Playwright interop
+- [Assertions](docs/guide/assertions.md) - Retrying assertions, null semantics, timeouts, Playwright interop, accessibility scans (Accessibility)
 - [Actions and waiting](docs/guide/actions-and-waiting.md) - Automatic server round-trip waits, AutoWait.withoutWaiting
 - [Navigation](docs/guide/navigation.md) - navigate(View.class), assertAt, assertPath, assertQueryParameter
 - [Spring Boot and Spring Security](docs/guide/spring.md) - SpringPlaywrightIT, @WithMockUser, loginAs, newPageAs

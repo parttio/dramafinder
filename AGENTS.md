@@ -53,7 +53,7 @@
 
 ## Testing Guidelines
 
-- Frameworks: JUnit 5, Playwright (Java), Axe-core checks in demo.
+- Frameworks: JUnit 5, Playwright (Java).
 - Unit tests live with their module; integration tests go in
   `src/test/java/**/*IT.java`.
 - Tests should be deterministic; avoid timing sleeps—prefer Playwright waits and
@@ -553,6 +553,9 @@ find(page, ButtonElement.class).withLabel("Save"); // compile error
   `AbstractBasePlaywrightIT`'s method signatures — JUnit reflects over them, and a
   test classpath without Flow must still load the class; its `navigate`/`assertAt`
   wrappers take `Class<?>`/`Object` and delegate. `RouteNavigationTest` checks this.
+- **Axe is optional.** `com.deque.html.axe-core:playwright` is a `provided`
+  dependency, used only by `Accessibility`; nothing else may reference it.
+  `DependencyScopeTest` checks the scope.
 - `GEMINI.md` only imports this file; put agent instructions here.
 
 ## Agent skills

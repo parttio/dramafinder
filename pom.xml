@@ -138,6 +138,14 @@
             <artifactId>jakarta.servlet-api</artifactId>
             <scope>provided</scope>
         </dependency>
+        <!-- Accessibility scans (Accessibility). Provided: only a project that
+             calls Accessibility needs axe, and adds it itself. -->
+        <dependency>
+            <groupId>com.deque.html.axe-core</groupId>
+            <artifactId>playwright</artifactId>
+            <version>4.14.1</version>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- test deps -->
         <dependency>

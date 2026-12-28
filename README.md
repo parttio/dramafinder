@@ -70,7 +70,7 @@ Continue with [Getting started](docs/guide/getting-started.md).
 | [Getting started](docs/guide/getting-started.md) | dependency, Failsafe, the first test, base classes |
 | [Core concepts](docs/guide/core-concepts.md) | elements, factories, actions, assertions, locators, mixins |
 | [Finding components](docs/guide/finding-components.md) | labels, text, ids, items and the typed query builder |
-| [Assertions](docs/guide/assertions.md) | retrying assertions, `null` semantics, timeouts |
+| [Assertions](docs/guide/assertions.md) | retrying assertions, `null` semantics, timeouts, accessibility scans |
 | [Actions and waiting](docs/guide/actions-and-waiting.md) | automatic waiting for the server, in-flight states |
 | [Navigation](docs/guide/navigation.md) | `navigate(View.class)`, `assertAt`, query parameters |
 | [Spring Boot and Spring Security](docs/guide/spring.md) | `SpringPlaywrightIT`, `@WithMockUser`, several users |

@@ -48,7 +48,8 @@ class GenerateApiReference {
     // them — leaving them out is what sent agents to `javap -c` on the jar.
     static final List<String> SETUP_TYPES = List.of("AbstractBasePlaywrightIT", "spring/SpringPlaywrightIT",
             "spring/SpringTestLogin", "spring/TestLoginConfiguration",
-            "HasTestView", "AutoWait", "RouteNavigation", "VaadinClient", "ClientSideErrors");
+            "HasTestView", "AutoWait", "RouteNavigation", "VaadinClient", "ClientSideErrors",
+            "Accessibility");
 
     // Method keys (name/arity) declared by the shared mixins and by VaadinElement.
     // They are what tells a plain mixin implementation apart from an override

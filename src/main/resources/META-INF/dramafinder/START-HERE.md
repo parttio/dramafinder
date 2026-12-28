@@ -137,6 +137,9 @@ loaded grid or a debounced field. Reach for the `assertX` method. Element action
 trigger, so the server's response has arrived when they return; to observe a state
 while the request is still in flight (a loading indicator), wrap the action in
 `AutoWait.withoutWaiting(() -> ...)`.
+The exception is `Accessibility.assertNoViolations(page)`, which scans once: assert
+that the content is visible first. It needs `com.deque.html.axe-core:playwright` in
+your project's test dependencies.
 
 ## When a test fails
 
