@@ -11,7 +11,6 @@ import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.query.InputFieldQuery;
 import org.vaadin.addons.dramafinder.element.shared.HasAccessibleDescriptionElement;
 import org.vaadin.addons.dramafinder.element.utils.IdLocator;
-import org.vaadin.addons.dramafinder.element.utils.ItemLocator;
 import org.vaadin.addons.dramafinder.element.shared.FocusableElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAllowedCharPatternElement;
 import org.vaadin.addons.dramafinder.element.shared.HasAriaLabelElement;
@@ -139,7 +138,7 @@ public class MultiSelectComboBoxElement extends VaadinElement
      */
     public void toggleItem(String item) {
         boolean wasOpened = openReturningWasOpened();
-        revealItem(item).click();
+        items().reveal(item).click();
         waitAfterAction();
         if (!wasOpened) {
             closeIfPresent();
@@ -224,7 +223,7 @@ public class MultiSelectComboBoxElement extends VaadinElement
         }
         boolean wasOpened = isOpened();
         setFilter(filter);
-        revealItem(item).click();
+        items().reveal(item).click();
         waitAfterAction();
         if (!wasOpened) {
             closeIfPresent();
@@ -323,7 +322,7 @@ public class MultiSelectComboBoxElement extends VaadinElement
      * @return the number of visible items
      */
     public int getOverlayItemCount() {
-        return getLocator().locator(FIELD_ITEM_TAG_NAME + ":not([hidden])").count();
+        return items().visible().count();
     }
 
     /**
@@ -332,7 +331,7 @@ public class MultiSelectComboBoxElement extends VaadinElement
      * @param expected expected item count
      */
     public void assertItemCount(int expected) {
-        assertThat(getLocator().locator(FIELD_ITEM_TAG_NAME + ":not([hidden])")).hasCount(expected);
+        assertThat(items().visible()).hasCount(expected);
     }
 
     // ── Chips ──────────────────────────────────────────────────────────
@@ -460,7 +459,11 @@ public class MultiSelectComboBoxElement extends VaadinElement
      *                               read-only or disabled combo box whose overlay does not open
      */
     public List<String> getItemLabels() {
-        return ComboBoxItemLabels.read(getLocator(), this::isOpened, this::open, this::close);
+        return items().read(this::isOpened, this::open, this::close);
+    }
+
+    private ComboBoxItems items() {
+        return new ComboBoxItems(getLocator(), FIELD_ITEM_TAG_NAME);
     }
 
     // ── Overlay item component queries ─────────────────────────────────
@@ -477,7 +480,7 @@ public class MultiSelectComboBoxElement extends VaadinElement
      * @return the first matching component inside the item
      */
     public <T extends VaadinElement> T getOverlayItemComponent(String itemText, Class<T> type) {
-        return ElementFactory.firstIn(getOverlayItem(itemText), type);
+        return ElementFactory.firstIn(items().byLabel(itemText), type);
     }
 
     /**
@@ -492,8 +495,14 @@ public class MultiSelectComboBoxElement extends VaadinElement
      * @return the first matching component inside the item
      */
     public <T extends VaadinElement> T getOverlayItemComponent(int index, Class<T> type) {
-        Locator item = getLocator().locator(FIELD_ITEM_TAG_NAME + ":not([hidden])").nth(index);
+        Locator item = items().visible().nth(index);
         return ElementFactory.firstIn(item, type);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Locator getAccessibleDescriptionLocator() {
+        return getInputLocator();
     }
 
     // ── Static factories ───────────────────────────────────────────────
@@ -566,37 +575,6 @@ public class MultiSelectComboBoxElement extends VaadinElement
      */
     public static MultiSelectComboBoxElement getByLabelContaining(Locator locator, String text) {
         return new MultiSelectComboBoxElement(ElementQueries.find(locator, MultiSelectComboBoxElement.class).withLabelContaining(text).getLocator());
-    }
-
-    // ── Internal ───────────────────────────────────────────────────────
-
-    /**
-     * Locator for a dropdown item, matched on its full label. {@code "Option 1"}
-     * does not resolve to {@code "Option 10"}, and two visible items sharing the
-     * label fail with a Playwright strict-mode error.
-     */
-    /**
-     * The overlay item labelled {@code label}, scrolled into the overlay first when the virtual
-     * list has not rendered it: with many items, or a lazy data provider, only the items around
-     * the scroll position exist in the DOM.
-     */
-    private Locator revealItem(String label) {
-        Locator item = getOverlayItem(label);
-        if (item.count() == 0) {
-            ComboBoxItemLabels.scrollTo(getLocator(), label);
-        }
-        return item;
-    }
-
-    private Locator getOverlayItem(String label) {
-        return ItemLocator.byExactText(getLocator(),
-                FIELD_ITEM_TAG_NAME + ":not([hidden])", label);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public Locator getAccessibleDescriptionLocator() {
-        return getInputLocator();
     }
 
     // ── Lookup by id or test id ────────────────────────────────────────

@@ -26,7 +26,6 @@ import org.vaadin.addons.dramafinder.element.shared.HasTooltipElement;
 import org.vaadin.addons.dramafinder.element.shared.HasValidationPropertiesElement;
 import org.vaadin.addons.dramafinder.element.utils.AssertionWaits;
 import org.vaadin.addons.dramafinder.element.utils.IdLocator;
-import org.vaadin.addons.dramafinder.element.utils.ItemLocator;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -118,7 +117,7 @@ public class ComboBoxElement extends VaadinElement
     public void setValue(String value) {
         getInputLocator().fill(value);
         waitAfterAction();
-        assertThat(getOverlayItem(value)).isVisible();
+        assertThat(items().byLabel(value)).isVisible();
         close();
     }
 
@@ -186,7 +185,7 @@ public class ComboBoxElement extends VaadinElement
      * the application replaced it as it took the value, there is nothing left to check or close.
      */
     private void clickItem(String item) {
-        Locator itemLocator = revealItem(item);
+        Locator itemLocator = items().reveal(item);
         Object label = itemLocator.evaluate("el => el.label");
         String expected = label == null ? item : label.toString();
         itemLocator.click();
@@ -249,7 +248,7 @@ public class ComboBoxElement extends VaadinElement
      * list reuses item elements, so DOM order is not item order.
      */
     private Locator findFirstOverlayItem() {
-        for (Locator item : getLocator().locator(FIELD_ITEM_TAG_NAME + ":not([hidden])").all()) {
+        for (Locator item : items().visible().all()) {
             try {
                 if (item.evaluate("el => el.index") instanceof Number index && index.intValue() == 0) {
                     return item;
@@ -347,7 +346,7 @@ public class ComboBoxElement extends VaadinElement
      * @return the number of visible items
      */
     public int getOverlayItemCount() {
-        return getLocator().locator(FIELD_ITEM_TAG_NAME + ":not([hidden])").count();
+        return items().visible().count();
     }
 
     /**
@@ -356,7 +355,7 @@ public class ComboBoxElement extends VaadinElement
      * @param expected expected item count
      */
     public void assertItemCount(int expected) {
-        assertThat(getLocator().locator(FIELD_ITEM_TAG_NAME + ":not([hidden])")).hasCount(expected);
+        assertThat(items().visible()).hasCount(expected);
     }
 
     /**
@@ -429,29 +428,6 @@ public class ComboBoxElement extends VaadinElement
         return new ComboBoxElement(ElementQueries.find(locator, ComboBoxElement.class).withLabelContaining(text).getLocator());
     }
 
-    /**
-     * Locator for a dropdown item, matched on its full label. {@code "Option 1"}
-     * does not resolve to {@code "Option 10"}, and two visible items sharing the
-     * label fail with a Playwright strict-mode error.
-     */
-    /**
-     * The overlay item labelled {@code label}, scrolled into the overlay first when the virtual
-     * list has not rendered it: with many items, or a lazy data provider, only the items around
-     * the scroll position exist in the DOM.
-     */
-    private Locator revealItem(String label) {
-        Locator item = getOverlayItem(label);
-        if (item.count() == 0) {
-            ComboBoxItemLabels.scrollTo(getLocator(), label);
-        }
-        return item;
-    }
-
-    private Locator getOverlayItem(String label) {
-        return ItemLocator.byExactText(getLocator(),
-                FIELD_ITEM_TAG_NAME + ":not([hidden])", label);
-    }
-
     // ── Items ──────────────────────────────────────────────────────────
 
     /**
@@ -465,7 +441,11 @@ public class ComboBoxElement extends VaadinElement
      *                               read-only or disabled combo box whose overlay does not open
      */
     public List<String> getItemLabels() {
-        return ComboBoxItemLabels.read(getLocator(), this::isOpened, this::open, this::close);
+        return items().read(this::isOpened, this::open, this::close);
+    }
+
+    private ComboBoxItems items() {
+        return new ComboBoxItems(getLocator(), FIELD_ITEM_TAG_NAME);
     }
 
     /**
