@@ -15,24 +15,26 @@ import org.w3c.dom.NodeList;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * DramaFinder must not drag Spring or Vaadin into a consumer's classpath:
- * every {@code org.springframework*} or {@code com.vaadin} dependency is
- * {@code provided}, {@code test} or {@code optional}, so Maven never passes it
- * on. Spring (and Spring Security) is needed only by the {@code spring}
- * package, Flow only by {@code RouteNavigation}, and the projects that use them
- * already have both.
+ * DramaFinder must not drag Spring, Vaadin or axe into a consumer's classpath:
+ * every {@code org.springframework*}, {@code com.vaadin} or {@code com.deque*}
+ * dependency is {@code provided}, {@code test} or {@code optional}, so Maven
+ * never passes it on. Spring (and Spring Security) is needed only by the
+ * {@code spring} package, Flow only by {@code RouteNavigation}, and the projects
+ * that use them already have both. Axe is needed only by {@code Accessibility};
+ * a project that calls it adds axe itself.
  */
 class DependencyScopeTest {
 
     @Test
-    void springAndVaadinAreNeverTransitive() throws Exception {
+    void springVaadinAndAxeAreNeverTransitive() throws Exception {
         Document pom = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new File("pom.xml"));
         Element project = pom.getDocumentElement();
         List<String> leaking = new ArrayList<>();
         int checked = 0;
         for (Element dependency : children(child(project, "dependencies"), "dependency")) {
             String groupId = text(dependency, "groupId");
-            if (!groupId.startsWith("org.springframework") && !groupId.startsWith("com.vaadin")) {
+            if (!groupId.startsWith("org.springframework") && !groupId.startsWith("com.vaadin")
+                    && !groupId.startsWith("com.deque")) {
                 continue;
             }
             checked++;
@@ -43,7 +45,7 @@ class DependencyScopeTest {
                         + " (scope " + (scope.isEmpty() ? "compile" : scope) + ")");
             }
         }
-        assertTrue(checked > 0, "no Spring or Vaadin dependency found: is this the right pom?");
+        assertTrue(checked > 0, "no Spring, Vaadin or axe dependency found: is this the right pom?");
         assertTrue(leaking.isEmpty(), "Reaches consumers' classpath: " + leaking
                 + " — make it provided, test or optional");
     }

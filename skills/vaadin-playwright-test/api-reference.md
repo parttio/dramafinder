@@ -180,6 +180,15 @@ Collects the errors the browser reports while a test drives a page: messages log
 - `void assertNone()` — Assert that no client-side error has been recorded.
 - `void stop()` — Stop recording.
 
+### Accessibility
+
+Checks a page against the accessibility rules of <a href="https://github.com/dequelabs/axe-core">axe-core</a>.
+
+**Static methods:**
+
+- `void assertNoViolations(Page page)` — Assert that axe finds no accessibility violation on the page, with all the rules axe runs by default.
+- `void assertNoViolations(Page page, Consumer<AxeBuilder> configure)` — Assert that axe finds no accessibility violation, with a scan you configure, for example `axe -> axe.include("#order-form").disableRules(List.of("region"))`.
+
 ## Element index
 
 Wrapped web-component tag, its wrapper class, and the wrapper's actual static factory methods. **Factory methods are not uniform** — an element only has the factories listed here (e.g. most fields use `getByLabel`, containers use `get`). Do not assume a factory that isn't listed. "+ id, test id" marks a wrapper that also has `getById` and `getByTestId` (each with a `Page` and a `Locator` overload) — fallbacks for a component without a user-visible name. Every wrapper is also constructible via `new <Name>(Locator)`. The last column is the query that `find(page, <Name>.class)` returns (see **Typed queries**); a wrapper without one cannot be used with `find`.
