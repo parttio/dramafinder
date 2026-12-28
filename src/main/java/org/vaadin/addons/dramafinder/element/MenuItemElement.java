@@ -16,7 +16,7 @@ import org.vaadin.addons.dramafinder.element.shared.HasTooltipElement;
 import org.vaadin.addons.dramafinder.element.utils.ItemLocator;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventually;
+import static org.vaadin.addons.dramafinder.element.utils.AssertionWaits.assertEventually;
 
 /**
  * PlaywrightElement for a menu bar item: a top-level {@code <vaadin-menu-bar-button>}

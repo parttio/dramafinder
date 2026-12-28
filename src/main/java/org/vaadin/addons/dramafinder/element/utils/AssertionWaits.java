@@ -1,4 +1,4 @@
-package org.vaadin.addons.dramafinder.element;
+package org.vaadin.addons.dramafinder.element.utils;
 
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -18,7 +18,7 @@ import com.microsoft.playwright.TimeoutError;
  * value and the last actual value, so a failing test can be fixed from its
  * output alone. The original {@code TimeoutError} is kept as the cause.
  */
-final class AssertionWaits {
+public final class AssertionWaits {
 
     private AssertionWaits() {
     }
@@ -35,7 +35,7 @@ final class AssertionWaits {
      * @param expected the expected value ({@code null} allowed)
      * @param <T>      the value type
      */
-    static <T> void assertEventually(Page page, String what, Supplier<T> actual, T expected) {
+    public static <T> void assertEventually(Page page, String what, Supplier<T> actual, T expected) {
         assertEventually(page, what, actual, value -> Objects.equals(value, expected),
                 String.valueOf(expected));
     }
@@ -53,7 +53,7 @@ final class AssertionWaits {
      *                 failure message
      * @param <T>      the value type
      */
-    static <T> void assertEventually(Page page, String what, Supplier<T> actual,
+    public static <T> void assertEventually(Page page, String what, Supplier<T> actual,
             Predicate<T> check, String expected) {
         try {
             page.waitForCondition(() -> check.test(actual.get()));
@@ -75,7 +75,7 @@ final class AssertionWaits {
      *                    {@code "grid row 3 to be selected"}
      * @param condition   the condition; re-evaluated on every poll
      */
-    static void assertEventually(Page page, String expectation, BooleanSupplier condition) {
+    public static void assertEventually(Page page, String expectation, BooleanSupplier condition) {
         try {
             page.waitForCondition(condition);
         } catch (TimeoutError e) {

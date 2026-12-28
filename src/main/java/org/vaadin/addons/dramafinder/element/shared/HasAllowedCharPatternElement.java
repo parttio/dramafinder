@@ -1,8 +1,7 @@
 package org.vaadin.addons.dramafinder.element.shared;
 
-import com.microsoft.playwright.TimeoutError;
-
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.vaadin.addons.dramafinder.element.utils.AssertionWaits.assertEventually;
 
 /**
  * Mixin for components supporting {@code allowedCharPattern} to constrain input.
@@ -43,15 +42,8 @@ public interface HasAllowedCharPatternElement extends HasLocatorElement {
         if (pattern != null) {
             assertThat(getLocator()).hasJSProperty("allowedCharPattern", pattern);
         } else {
-            try {
-                getLocator().page().waitForCondition(() -> {
-                    String actual = getAllowedCharPattern();
-                    return actual == null || actual.isEmpty();
-                });
-            } catch (TimeoutError e) {
-                throw new AssertionError("allowedCharPattern mismatch. Expected: <unset>, actual: <"
-                        + getAllowedCharPattern() + ">", e);
-            }
+            assertEventually(getLocator().page(), "allowedCharPattern", this::getAllowedCharPattern,
+                    actual -> actual == null || actual.isEmpty(), "unset");
         }
     }
 }

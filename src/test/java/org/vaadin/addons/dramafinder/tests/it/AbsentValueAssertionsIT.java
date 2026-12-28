@@ -12,6 +12,7 @@ import org.vaadin.addons.dramafinder.element.TextFieldElement;
 import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.spring.SpringPlaywrightIT;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -67,7 +68,9 @@ public class AbsentValueAssertionsIT extends SpringPlaywrightIT {
         field.assertAllowedCharPattern(null);
         // an integer field restricts its input without a pattern being set
         IntegerFieldElement integerField = IntegerFieldElement.getById(page, "IntegerField-label");
-        assertThrows(AssertionError.class, () -> integerField.assertAllowedCharPattern(null));
+        AssertionError error = assertThrows(AssertionError.class,
+                () -> integerField.assertAllowedCharPattern(null));
+        assertEquals("allowedCharPattern mismatch. Expected: <unset>, actual: <[-+\\d]>", error.getMessage());
     }
 
     @Test

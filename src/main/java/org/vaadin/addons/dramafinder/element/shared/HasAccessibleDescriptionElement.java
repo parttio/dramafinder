@@ -3,9 +3,9 @@ package org.vaadin.addons.dramafinder.element.shared;
 import java.util.Objects;
 
 import com.microsoft.playwright.Locator;
-import com.microsoft.playwright.TimeoutError;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.vaadin.addons.dramafinder.element.utils.AssertionWaits.assertEventually;
 
 /**
  * Mixin for field components with an accessible description: the text a screen
@@ -48,12 +48,8 @@ public interface HasAccessibleDescriptionElement extends HasLocatorElement {
         if (ref != null) {
             assertThat(getLocator()).hasJSProperty("accessibleDescriptionRef", ref);
         } else {
-            try {
-                getLocator().page().waitForCondition(() -> getAccessibleDescriptionRef() == null);
-            } catch (TimeoutError e) {
-                throw new AssertionError("accessibleDescriptionRef mismatch. Expected: <unset>, actual: <"
-                        + getAccessibleDescriptionRef() + ">", e);
-            }
+            assertEventually(getLocator().page(), "accessibleDescriptionRef",
+                    this::getAccessibleDescriptionRef, Objects::isNull, "unset");
         }
     }
 
