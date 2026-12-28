@@ -11,6 +11,7 @@ import org.vaadin.addons.dramafinder.element.query.ElementQueries;
 import org.vaadin.addons.dramafinder.element.query.ElementQuery;
 import org.vaadin.addons.dramafinder.element.query.Findable;
 import org.vaadin.addons.dramafinder.element.shared.HasLocatorElement;
+import org.vaadin.addons.dramafinder.element.utils.AssertionWaits;
 import org.vaadin.addons.dramafinder.element.utils.TagNames;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;

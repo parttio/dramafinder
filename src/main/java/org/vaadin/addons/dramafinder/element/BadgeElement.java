@@ -12,7 +12,7 @@ import org.vaadin.addons.dramafinder.element.shared.HasThemeElement;
 import org.vaadin.addons.dramafinder.element.utils.IdLocator;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventually;
+import static org.vaadin.addons.dramafinder.element.utils.AssertionWaits.assertEventually;
 
 /**
  * PlaywrightElement for {@code <vaadin-badge>}.

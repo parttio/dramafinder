@@ -11,7 +11,7 @@ import org.vaadin.addons.dramafinder.element.shared.HasThemeElement;
 import org.vaadin.addons.dramafinder.element.utils.IdLocator;
 import org.vaadin.addons.dramafinder.element.utils.ItemLocator;
 
-import static org.vaadin.addons.dramafinder.element.AssertionWaits.assertEventually;
+import static org.vaadin.addons.dramafinder.element.utils.AssertionWaits.assertEventually;
 
 
 /**

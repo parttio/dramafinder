@@ -1,4 +1,4 @@
-package org.vaadin.addons.dramafinder.element;
+package org.vaadin.addons.dramafinder.element.utils;
 
 import java.lang.reflect.Proxy;
 import java.util.List;
