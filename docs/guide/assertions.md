@@ -287,11 +287,33 @@ Accessibility.assertNoViolations(page, axe -> axe
         .disableRules(List.of("region")));
 ```
 
+To configure every scan, for example to skip a rule in the whole project, set the
+defaults once, before the tests run:
+
+```java
+abstract class BaseIT extends SpringPlaywrightIT {
+    static {
+        Accessibility.setDefaults(axe -> axe.disableRules(List.of("region")));
+    }
+}
+```
+
+A single call comes on top of the defaults:
+
+| In a single call | With the defaults |
+|---|---|
+| `disableRules`, `include`, `exclude` | added to them |
+| `withTags`, `withRules` | replaces their `withTags` or `withRules` |
+| `withRules(List.of("region"))` | runs `region`, even when the defaults skip it |
+| `options` | replaces their rules and tags |
+
+The defaults apply to the whole JVM, also to test classes that run in parallel.
+
 - Unlike the other assertions it does **not** retry. It waits for the server and
   for running animations (five seconds at most), then scans once. Assert that a dialog or a grid row is
   visible before you scan it.
-- It leaves out Vaadin's connection indicator, which is on every page and
-  breaks the `region` rule.
+- It leaves out what Vaadin adds to every page, which breaks rules on its own: the
+  connection indicator and, in development mode, Copilot and the dev tools.
 - A scan that checks nothing fails the test: `include` matches nothing, or axe
   has no rule for the tags. With `AxeBuilder` alone it returns an empty list of
   violations. When only one of several tags or `include` selectors is wrong, axe

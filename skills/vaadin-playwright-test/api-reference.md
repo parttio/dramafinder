@@ -186,8 +186,9 @@ Checks a page against the accessibility rules of axe-core; needs `com.deque.html
 
 **Static methods:**
 
-- `void assertNoViolations(Page page)` — Assert that axe finds no accessibility violation on the page, with all the rules axe runs by default.
-- `void assertNoViolations(Page page, Consumer<AxeBuilder> configure)` — Assert that axe finds no accessibility violation, with a scan you configure, for example `axe -> axe.include("#order-form").disableRules(List.of("region"))`.
+- `void setDefaults(Consumer<AxeBuilder> configure)` — Configure every scan from now on, in the whole JVM, for example `axe -> axe.disableRules(List.of("region"))`.
+- `void assertNoViolations(Page page)` — Assert that axe finds no accessibility violation on the page, with all the rules axe runs by default, or as `setDefaults` configured.
+- `void assertNoViolations(Page page, Consumer<AxeBuilder> configure)` — Assert that axe finds no accessibility violation, with a scan you configure on top of the defaults, for example `axe -> axe.include("#order-form").disableRules(List.of("region"))`.
 
 ## Element index
 
