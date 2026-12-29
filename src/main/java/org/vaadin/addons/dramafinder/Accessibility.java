@@ -1,13 +1,13 @@
 package org.vaadin.addons.dramafinder;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import com.deque.html.axecore.args.AxeRuleOptions;
 import com.deque.html.axecore.args.AxeRunOptions;
 import com.deque.html.axecore.playwright.AxeBuilder;
 import com.deque.html.axecore.results.AxeResults;
@@ -78,11 +78,12 @@ public final class Accessibility {
      * What a single call configures comes on top: the rules it disables and
      * the parts it includes or excludes are added to these, while its
      * {@code withTags}, {@code withRules} or {@code options} replaces the one
-     * set here. {@code withRules} also runs a rule that is disabled here.
+     * set here. {@code withRules} runs exactly the rules it lists, disabled or
+     * not.
      *
      * @param configure applied to each scan before the call's own
      *                  configuration; replaces the previous defaults, so
-     *                  {@code axe -> { }} removes them
+     *                  {@code axe -> { }} removes them; not {@code null}
      */
     public static void setDefaults(Consumer<AxeBuilder> configure) {
         defaults = Objects.requireNonNull(configure, "configure");
@@ -166,22 +167,41 @@ public final class Accessibility {
      */
     private static final class Scan extends AxeBuilder {
 
-        private final Set<String> disabledRules = new LinkedHashSet<>();
+        private AxeRunOptions options;
 
         private Scan(Page page) {
             super(page);
+            options(new AxeRunOptions());
         }
 
         @Override
         public AxeBuilder disableRules(List<String> rules) {
-            disabledRules.addAll(rules);
-            // An empty list goes through as it is: axe rejects it.
-            return super.disableRules(rules.isEmpty() ? rules : new ArrayList<>(disabledRules));
+            Map<String, AxeRuleOptions> all = new HashMap<>();
+            if (options.getRules() != null) {
+                all.putAll(options.getRules());
+            }
+            super.disableRules(rules);
+            all.putAll(options.getRules());
+            options.setRules(all);
+            return this;
         }
 
+        /**
+         * Works on a copy. {@code AxeBuilder} changes the object it is given, so
+         * one call's rules would stay in an object that the defaults reuse.
+         * Without {@code xpath}: its getter fails when it is not set, and the
+         * failure message does not use it.
+         */
         @Override
-        public AxeBuilder options(AxeRunOptions options) {
-            disabledRules.clear();
+        public AxeBuilder options(AxeRunOptions original) {
+            options = new AxeRunOptions();
+            options.setRunOnly(original.getRunOnly());
+            options.setRules(original.getRules());
+            options.setResultTypes(original.getResultTypes());
+            options.setAbsolutePaths(original.getAbsolutePaths());
+            options.setIFrames(original.getIFrames());
+            options.setRestoreScroll(original.getRestoreScroll());
+            options.setFrameWaitTimeInMilliseconds(original.getFrameWaitTimeInMilliseconds());
             return super.options(options);
         }
     }

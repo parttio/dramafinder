@@ -304,10 +304,12 @@ A single call comes on top of the defaults:
 |---|---|
 | `disableRules`, `include`, `exclude` | added to them |
 | `withTags`, `withRules` | replaces their `withTags` or `withRules` |
-| `withRules(List.of("region"))` | runs `region`, even when the defaults skip it |
 | `options` | replaces their rules and tags |
 
-The defaults apply to the whole JVM, also to test classes that run in parallel.
+`withRules` runs exactly the rules it lists, also the ones that are disabled. The
+defaults apply to the whole JVM, also to test classes that run in parallel.
+
+What to know about a scan:
 
 - Unlike the other assertions it does **not** retry. It waits for the server and
   for running animations (five seconds at most), then scans once. Assert that a dialog or a grid row is

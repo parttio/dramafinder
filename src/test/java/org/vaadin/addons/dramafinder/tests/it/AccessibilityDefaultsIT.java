@@ -1,7 +1,9 @@
 package org.vaadin.addons.dramafinder.tests.it;
 
 import java.util.List;
+import java.util.Map;
 
+import com.deque.html.axecore.args.AxeRuleOptions;
 import com.deque.html.axecore.args.AxeRunOptions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -86,6 +88,21 @@ public class AccessibilityDefaultsIT extends SpringPlaywrightIT {
         assertViolation(UNNAMED_BUTTON, MISSING_ALT, assertThrows(AssertionError.class,
                 () -> Accessibility.assertNoViolations(page,
                         axe -> axe.options(new AxeRunOptions()).disableRules(List.of(MISSING_ALT)))));
+    }
+
+    @Test
+    public void defaultsCanReuseAnOptionsObject() {
+        AxeRuleOptions disabled = new AxeRuleOptions();
+        disabled.setEnabled(false);
+        AxeRunOptions shared = new AxeRunOptions();
+        shared.setRules(Map.of(UNNAMED_BUTTON, disabled));
+        Accessibility.setDefaults(axe -> axe.options(shared));
+
+        Accessibility.assertNoViolations(page, axe -> axe.disableRules(List.of(MISSING_ALT)));
+
+        // The rule of that call is not left in the shared object.
+        assertViolation(MISSING_ALT, UNNAMED_BUTTON,
+                assertThrows(AssertionError.class, () -> Accessibility.assertNoViolations(page)));
     }
 
     @Test
