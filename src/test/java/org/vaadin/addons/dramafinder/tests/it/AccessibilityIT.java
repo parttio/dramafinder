@@ -27,10 +27,13 @@ public class AccessibilityIT extends SpringPlaywrightIT {
 
     @Test
     public void whatVaadinAddsInDevelopmentModeIsLeftOut() {
-        // The tests run in production mode, without Copilot and the dev tools.
-        page.evaluate("['copilot-main', 'vaadin-dev-tools'].forEach(tag => document.body"
-                + ".appendChild(document.createElement(tag))"
-                + ".attachShadow({mode: 'open'}).append(document.createElement('input')))");
+        // Production mode (-Pit) has neither tag. In development mode the real
+        // dev tools element is registered and brings its own shadow root.
+        page.evaluate("['copilot-main', 'vaadin-dev-tools'].forEach(tag => {"
+                + "const host = document.body.appendChild(document.createElement(tag));"
+                + "const root = host.shadowRoot ?? host.attachShadow({mode: 'open'});"
+                + "root.append(document.createElement('input'));"
+                + "})");
 
         Accessibility.assertNoViolations(page);
     }
