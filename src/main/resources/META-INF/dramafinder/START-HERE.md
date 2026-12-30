@@ -139,7 +139,8 @@ while the request is still in flight (a loading indicator), wrap the action in
 `AutoWait.withoutWaiting(() -> ...)`.
 The exception is `Accessibility.assertNoViolations(page)`, which scans once: assert
 that the content is visible first. It needs `com.deque.html.axe-core:playwright` in
-your project's test dependencies.
+your project's test dependencies. `Accessibility.setDefaults(axe -> ...)` configures
+every scan, for example the rules to skip.
 
 ## When a test fails
 

@@ -26,6 +26,16 @@ public class AccessibilityIT extends SpringPlaywrightIT {
     }
 
     @Test
+    public void whatVaadinAddsInDevelopmentModeIsLeftOut() {
+        // The tests run in production mode, without Copilot and the dev tools.
+        page.evaluate("['copilot-main', 'vaadin-dev-tools'].forEach(tag => document.body"
+                + ".appendChild(document.createElement(tag))"
+                + ".attachShadow({mode: 'open'}).append(document.createElement('input')))");
+
+        Accessibility.assertNoViolations(page);
+    }
+
+    @Test
     public void violationNamesTheRuleAndTheElement() {
         ButtonElement.getByText(page, "Add unnamed button").click();
 
